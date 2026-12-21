@@ -14,7 +14,7 @@ class MobileInitState extends FlxState
 	{
 		super.create();
 
-		status = new FlxText(0, FlxG.height / 2 - 16, FlxG.width, 'Loading...', 32);
+		status = new FlxText(0, FlxG.height / 2 - 16, FlxG.width, '', 32);
 		status.alignment = CENTER;
 		add(status);
 
