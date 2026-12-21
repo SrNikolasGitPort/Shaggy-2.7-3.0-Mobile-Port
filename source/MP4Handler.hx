@@ -1,5 +1,86 @@
 package;
 
+#if mobile
+import flixel.FlxG;
+import flixel.util.FlxColor;
+import flixel.util.FlxTimer;
+import hxvlc.openfl.Video;
+import openfl.events.Event;
+import openfl.utils.Assets;
+
+class MP4Handler
+{
+	public static var playing(default, null):Bool = false;
+
+	public var finishCallback:Void->Void;
+
+	var video:Video;
+	var done:Bool = false;
+
+	public function new()
+	{
+		FlxG.autoPause = false;
+	}
+
+	public function playMP4(path:String):Void
+	{
+		if (FlxG.sound.music != null)
+			FlxG.sound.music.stop();
+
+		playing = true;
+
+		video = new Video();
+		video.onFormatSetup.add(resize);
+		video.onEndReached.add(finish);
+		video.onEncounteredError.add(error ->
+		{
+			trace('video error: $error');
+			finish();
+		});
+		FlxG.addChildBelowMouse(video);
+		FlxG.stage.addEventListener(Event.ENTER_FRAME, update);
+
+		if (!video.load(Assets.getBytes(path)) || !video.play())
+			finish();
+	}
+
+	function resize():Void
+	{
+		video.width = FlxG.scaleMode.gameSize.x;
+		video.height = FlxG.scaleMode.gameSize.y;
+	}
+
+	function update(e:Event):Void
+	{
+		if (FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.SPACE)
+			finish();
+		else if (video != null)
+			video.volume = FlxG.sound.muted ? 0 : Std.int(FlxG.sound.volume * 100);
+	}
+
+	function finish():Void
+	{
+		if (done)
+			return;
+		done = true;
+
+		FlxG.stage.removeEventListener(Event.ENTER_FRAME, update);
+		FlxG.camera.fade(FlxColor.BLACK, 0, false);
+
+		new FlxTimer().start(0.3, _ ->
+		{
+			playing = false;
+			FlxG.removeChild(video);
+			video.dispose();
+			video = null;
+
+			if (finishCallback != null)
+				finishCallback();
+		});
+	}
+}
+#else
+
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
@@ -161,3 +242,4 @@ class MP4Handler
 			bitmap.volume = 0;
 	}
 }
+#end
