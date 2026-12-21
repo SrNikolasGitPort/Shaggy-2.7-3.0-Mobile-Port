@@ -36,9 +36,16 @@ jobs:
 
       - name: Android SDK and NDK
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" "platforms;android-33" > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;21.4.7075529" "platforms;android-33" > /dev/null
           haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
-          haxelib run lime config ANDROID_NDK_ROOT "$ANDROID_HOME/ndk/25.2.9519653"
+          NDK="$ANDROID_HOME/ndk/21.4.7075529"
+          {
+            echo "ANDROID_NDK_ROOT=$NDK"
+            echo "ANDROID_NDK_HOME=$NDK"
+            echo "ANDROID_NDK=$NDK"
+            echo "ANDROID_NDK_LATEST_HOME=$NDK"
+          } >> "$GITHUB_ENV"
+          haxelib run lime config ANDROID_NDK_ROOT "$NDK"
           haxelib run lime config JAVA_HOME "$JAVA_HOME"
           haxelib run lime config ANDROID_SETUP true
 
