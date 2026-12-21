@@ -41,6 +41,9 @@ import lime.utils.Assets;
 import openfl.display.BlendMode;
 import openfl.display.StageQuality;
 import openfl.filters.ShaderFilter;
+#if mobile
+import mobile.MobileControls;
+#end
 import openfl.media.Video;
 import Achievements;
 import openfl.utils.Assets as OpenFlAssets;
@@ -277,6 +280,10 @@ class PlayState extends MusicBeatState
 
 	override public function create()
 	{
+		#if mobile
+		openfl.utils.Assets.cache.clear('songs:');
+		#end
+
 		if (FlxG.sound.music != null)
 			FlxG.sound.music.stop();
 
@@ -1713,7 +1720,7 @@ class PlayState extends MusicBeatState
 
 		var songName:String = SONG.song.toLowerCase();
 		var file:String = Paths.json(songName + '/events');
-		#if sys
+		#if (sys && !mobile)
 		if (sys.FileSystem.exists(file)) {
 		#else
 		if (OpenFlAssets.exists(file)) {
@@ -2675,7 +2682,12 @@ class PlayState extends MusicBeatState
 		}
 		botplayTxt.visible = cpuControlled;
 
-		if (FlxG.keys.justPressed.ENTER && startedCountdown && canPause)
+		var pausePressed:Bool = FlxG.keys.justPressed.ENTER;
+		#if mobile
+		pausePressed = pausePressed || MobileControls.pauseRequested();
+		#end
+
+		if (pausePressed && startedCountdown && canPause)
 		{
 			var ret:Dynamic = callOnLuas('onPause', []);
 			if(ret != FunkinLua.Function_Stop) {
@@ -4020,6 +4032,15 @@ class PlayState extends MusicBeatState
 				controlHoldArray = nH;
 		}
 
+		#if mobile
+		for (i in 0...controlArray.length)
+		{
+			controlArray[i] = controlArray[i] || MobileControls.laneJustPressed(i);
+			controlHoldArray[i] = controlHoldArray[i] || MobileControls.lanePressed(i);
+			controlReleaseArray[i] = controlReleaseArray[i] || MobileControls.laneJustReleased(i);
+		}
+		#end
+
 		var anyH = false;
 		var anyP = false;
 		var anyR = false;
@@ -4182,7 +4203,7 @@ class PlayState extends MusicBeatState
 				controlArray = nP;
 		}
 		for (i in 0...controlArray.length) {
-			if(controlArray[i]) {
+			if(controlArray[i] #if mobile || MobileControls.laneJustPressed(i) #end) {
 				noteMiss(i);
 				callOnLuas('noteMissPress', [i]);
 			}
