@@ -3,7 +3,7 @@
 	<!-- _________________________ Application Settings _________________________ -->
 
 	<app title="Friday Night Funkin' VS Shaggy" file="ShaggyMod" packageName="com.ninjamuffin99.funkin" package="com.ninjamuffin99.funkin" main="Main" version="0.2.7" company="ninjamuffin99" />
-	<app packageName="com.naikolas.shaggymod" package="com.naikolas.shaggymod" version="1.0.0" if="mobile" />
+	<app title="Vs Shaggy 3.0 Fanmade" packageName="com.naikolas.shaggymod" package="com.naikolas.shaggymod" version="1.0.0" if="mobile" />
 
 	<!--Switch Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000" />
