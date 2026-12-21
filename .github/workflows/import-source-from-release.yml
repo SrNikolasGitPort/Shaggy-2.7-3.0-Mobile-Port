@@ -1,0 +1,79 @@
+
+name: Import Source from Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and extract ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/extracted"
+
+          gh release download Mobile \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern '*.zip' \
+            --dir "$RUNNER_TEMP/release"
+
+          mapfile -t zips < <(
+            find "$RUNNER_TEMP/release" -iname '*.zip'
+          )
+
+          if [ "${#zips[@]}" -ne 1 ]; then
+            echo "Erro: esperado exatamente um ZIP."
+            ls -lah "$RUNNER_TEMP/release"
+            exit 1
+          fi
+
+          unzip -q "${zips[0]}" -d "$RUNNER_TEMP/extracted"
+
+          mapfile -t roots < <(
+            find "$RUNNER_TEMP/extracted" -mindepth 1 -maxdepth 1
+          )
+
+          if [ "${#roots[@]}" -eq 1 ] && [ -d "${roots[0]}" ]; then
+            echo "SOURCE_DIR=${roots[0]}" >> "$GITHUB_ENV"
+          else
+            echo "SOURCE_DIR=$RUNNER_TEMP/extracted" >> "$GITHUB_ENV"
+          fi
+
+      - name: Check large files
+        run: |
+          find "$SOURCE_DIR" -type f -size +95M -print
+          if find "$SOURCE_DIR" -type f -size +95M | grep -q .; then
+            echo "Arquivos grandes precisam de Git LFS."
+            exit 1
+          fi
+
+      - name: Upload source to main
+        run: |
+          rsync -a \
+            --exclude='/.git/' \
+            --exclude='/.github/workflows/import-source-from-release.yml' \
+            "$SOURCE_DIR/" "$GITHUB_WORKSPACE/"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração encontrada."
+            exit 0
+          fi
+
+          git commit -m "Import Shaggy 3.0 source code"
+          git push origin HEAD:main
