@@ -87,7 +87,7 @@ class MobileControls extends FlxGroup
 				return 'pad:up,down,a';
 			if (Std.isOfType(sub, GameOverSubstate))
 				return 'pad:a,b';
-			if (Std.isOfType(sub, MobileOptionsSubState) || Std.isOfType(sub, OptionsState.PreferencesSubstate))
+			if (Std.isOfType(sub, MobileOptionsSubState) || Std.isOfType(sub, OptionsState.ControlsSubstate) || Std.isOfType(sub, OptionsState.PreferencesSubstate))
 				return 'pad:up,down,left,right,a,b';
 			return 'none';
 		}

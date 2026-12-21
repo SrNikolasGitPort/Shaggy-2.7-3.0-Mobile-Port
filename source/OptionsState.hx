@@ -31,7 +31,7 @@ using StringTools;
 // TO DO: Redo the menu creation system for not being as dumb
 class OptionsState extends MusicBeatState
 {
-	var options:Array<String> = ['Language', #if mobile 'Mobile Controls' #else 'Controls' #end, 'Preferences', 'Reset data'];
+	var options:Array<String> = ['Language', #if mobile 'Mobile Controls', #end 'Controls', 'Preferences', 'Reset data'];
 	private var grpOptions:FlxTypedGroup<Alphabet>;
 	private static var curSelected:Int = 0;
 	public static var menuBG:FlxSprite;
@@ -106,7 +106,7 @@ class OptionsState extends MusicBeatState
 		if (curSelected == 0) lanText.alpha = 1;
 
 		resetText.alpha = 0;
-		if (curSelected == 3) resetText.alpha = 1;
+		if (curSelected == options.length - 1) resetText.alpha = 1;
 
 		if (controls.UI_UP_P) {
 			changeSelection(-1);
@@ -139,7 +139,7 @@ class OptionsState extends MusicBeatState
 			resetScreen.alpha = 0;
 		}
 		if (controls.ACCEPT) {
-			if (curSelected != 0 && curSelected != 3)
+			if (curSelected != 0 && curSelected != options.length - 1)
 			{
 				for (item in grpOptions.members)
 				{
