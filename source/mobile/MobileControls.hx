@@ -113,7 +113,7 @@ class MobileControls extends FlxGroup
 			return 'pad:up,down,a,b';
 		if (Std.isOfType(state, AchievementsMenuState))
 			return 'pad:up,down,b';
-		if (Std.isOfType(state, FlashingState) || Std.isOfType(state, OutdatedSubState))
+		if (Std.isOfType(state, FlashingState))
 			return 'pad:a,b';
 		if (Std.isOfType(state, GitarooPause))
 			return 'pad:left,right,a';
