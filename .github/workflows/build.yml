@@ -1,4 +1,4 @@
-name: Release
+name: Build
 
 on:
   push:
@@ -6,15 +6,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   HAXE_VERSION: 4.3.6
-  RELEASE_TAG: MobilePort
 
 jobs:
   android:
@@ -76,7 +75,7 @@ jobs:
         with:
           name: android
           path: ShaggyMod-Android.apk
-          retention-days: 3
+          retention-days: 14
 
   ios:
     runs-on: macos-15
@@ -113,26 +112,4 @@ jobs:
         with:
           name: ios
           path: ShaggyMod-iOS.ipa
-          retention-days: 3
-
-  release:
-    needs: [android, ios]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          path: files
-          merge-multiple: true
-
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git tag -f "$RELEASE_TAG"
-          git push -f origin "refs/tags/$RELEASE_TAG"
-          gh release view "$RELEASE_TAG" > /dev/null 2>&1 || gh release create "$RELEASE_TAG" --verify-tag \
-            --title "Shaggy 3.0 FanMade Mobile Port" \
-            --notes "APK para Android 5.0 ou superior (32 e 64 bits) e IPA sem assinatura para iOS 12 ou superior."
-          gh release upload "$RELEASE_TAG" files/ShaggyMod-Android.apk files/ShaggyMod-iOS.ipa --clobber
+          retention-days: 14
