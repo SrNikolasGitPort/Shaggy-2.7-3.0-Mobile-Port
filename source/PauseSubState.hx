@@ -39,6 +39,9 @@ class PauseSubState extends MusicBeatSubstate
 			*/
 		}
 
+		if (PlayState.SONG.song.toLowerCase() == 'purple-power')
+			difficultyChoices = ['MANIA', 'EASY', 'CANON', 'EASY NEW', 'CANON NEW', 'BACK'];
+
 		pauseMusic = new FlxSound().loadEmbedded(Paths.music('breakfast'), true, true);
 		pauseMusic.volume = 0;
 		pauseMusic.play(false, FlxG.random.int(0, Std.int(pauseMusic.length / 2)));
@@ -165,6 +168,8 @@ class PauseSubState extends MusicBeatSubstate
 				if(difficultyChoices[i] == daSelected) {
 					var name:String = PlayState.SONG.song.toLowerCase();
 					var poop = Highscore.formatSong(name, curSelected);
+					if (!openfl.utils.Assets.exists(Paths.json(name + '/' + poop)))
+						return;
 					PlayState.SONG = Song.loadFromJson(poop, name);
 					PlayState.storyDifficulty = curSelected;
 					MusicBeatState.resetState();

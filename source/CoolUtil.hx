@@ -17,8 +17,12 @@ class CoolUtil
 	public static var difficultyStuff:Array<Dynamic> = [
 		['Easy', '-easy'],
 		['Normal', ''],
-		['Hard', '-hard']
+		['Hard', '-hard'],
+		['Easy New', '-new'],
+		['Canon New', '-hard-new']
 	];
+
+	public static inline var BASE_DIFFICULTIES:Int = 3;
 
 	public static function difficultyString():String
 	{

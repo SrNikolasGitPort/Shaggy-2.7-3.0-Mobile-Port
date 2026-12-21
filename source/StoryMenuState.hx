@@ -207,7 +207,7 @@ class StoryMenuState extends MusicBeatState
 		add(sprDifficultyGroup);
 
 		
-		for (i in 0...CoolUtil.difficultyStuff.length) {
+		for (i in 0...CoolUtil.BASE_DIFFICULTIES) {
 			var sprDifficulty:FlxSprite = new FlxSprite(leftArrow.x + 35, leftArrow.y).loadGraphic(Paths.image('menudifficulties/' + CoolUtil.difficultyStuff[i][0].toLowerCase()));
 			sprDifficulty.x += (308 - sprDifficulty.width) / 2;
 			sprDifficulty.ID = i;
@@ -445,8 +445,8 @@ class StoryMenuState extends MusicBeatState
 		curDifficulty += change;
 
 		if (curDifficulty < 0)
-			curDifficulty = CoolUtil.difficultyStuff.length-1;
-		if (curDifficulty >= CoolUtil.difficultyStuff.length)
+			curDifficulty = CoolUtil.BASE_DIFFICULTIES-1;
+		if (curDifficulty >= CoolUtil.BASE_DIFFICULTIES)
 			curDifficulty = 0;
 
 		if (lDif == 0 || curDifficulty == 0)

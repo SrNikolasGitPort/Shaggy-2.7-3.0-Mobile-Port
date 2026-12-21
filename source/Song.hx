@@ -23,6 +23,7 @@ typedef SwagSong =
 	var arrowSkin:String;
 	var splashSkin:String;
 	var validScore:Bool;
+	var ?audio:String;
 }
 
 class Song
@@ -83,6 +84,11 @@ class Song
 				daBpm = songData.bpm; */
 
 		return parseJSONshit(rawJson);
+	}
+
+	public static function audioName(data:SwagSong):String
+	{
+		return data.audio != null ? data.audio : data.song;
 	}
 
 	public static function parseJSONshit(rawJson:String):SwagSong
