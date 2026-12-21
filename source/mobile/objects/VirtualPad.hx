@@ -31,4 +31,13 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 			add(button);
 		}
 	}
+
+	public function shift(x:Float, y:Float):Void
+	{
+		for (button in members)
+		{
+			button.x += x;
+			button.y += y;
+		}
+	}
 }

@@ -20,6 +20,8 @@ class MobileControls extends FlxGroup
 	public static var instance(default, null):MobileControls;
 
 	var overlay:FlxCamera;
+	var marginX:Int = 0;
+	var marginY:Int = 0;
 	var hitbox:Hitbox;
 	var pauseButton:PauseButton;
 	var pad:VirtualPad;
@@ -62,7 +64,7 @@ class MobileControls extends FlxGroup
 
 	function refresh():Void
 	{
-		final wanted = currentLayout();
+		final wanted = '${currentLayout()}:${Math.ceil(ScreenMode.marginX)}:${Math.ceil(ScreenMode.marginY)}';
 		if (wanted == layout)
 			return;
 		unload();
@@ -125,7 +127,9 @@ class MobileControls extends FlxGroup
 		if (parts[0] == 'none')
 			return;
 
-		overlay = new FlxCamera(0, 0, FlxG.width, FlxG.height);
+		marginX = Math.ceil(ScreenMode.marginX);
+		marginY = Math.ceil(ScreenMode.marginY);
+		overlay = new FlxCamera(-marginX, -marginY, FlxG.width + marginX * 2, FlxG.height + marginY * 2);
 		overlay.bgColor = FlxColor.TRANSPARENT;
 		FlxG.cameras.add(overlay, false);
 		FlxG.cameras.list.remove(overlay);
@@ -136,17 +140,21 @@ class MobileControls extends FlxGroup
 		switch (parts[0])
 		{
 			case 'game':
-				hitbox = new Hitbox(Std.parseInt(parts[1]), ClientPrefs.hitboxAlpha, ClientPrefs.hitboxVisible, ClientPrefs.hitboxStretched);
+				final stretched = ClientPrefs.hitboxStretched;
+				hitbox = new Hitbox(Std.parseInt(parts[1]), ClientPrefs.hitboxAlpha, ClientPrefs.hitboxVisible, stretched ? 0 : marginX, stretched ? 0 : marginY,
+					stretched ? overlay.width : FlxG.width, stretched ? overlay.height : FlxG.height);
 				addOverlay(hitbox);
-				pauseButton = new PauseButton(FlxG.width - PauseButton.SIZE - 5, 18);
+				pauseButton = new PauseButton(FlxG.width - PauseButton.SIZE - 5 + marginX, 18 + marginY);
 				addOverlay(pauseButton);
 				if (parts[2] == 'true')
 				{
 					pad = new VirtualPad(['flyUp', 'flyDown'], opacity);
+					pad.shift(marginX, marginY);
 					addOverlay(pad);
 				}
 			case 'pad':
 				pad = new VirtualPad(parts[1].split(','), opacity);
+				pad.shift(marginX, marginY);
 				addOverlay(pad);
 			case 'tap':
 				addTapArea();
@@ -156,7 +164,7 @@ class MobileControls extends FlxGroup
 
 	function addTapArea():Void
 	{
-		tapArea = new TouchButton(0, 0, MobileImages.get('lane'), FlxG.width, FlxG.height);
+		tapArea = new TouchButton(0, 0, MobileImages.get('lane'), overlay.width, overlay.height);
 		tapArea.keyCode = FlxKey.SPACE;
 		tapArea.priority = -1;
 		tapArea.exclusive = false;

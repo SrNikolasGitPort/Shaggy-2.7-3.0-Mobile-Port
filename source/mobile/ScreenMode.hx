@@ -51,7 +51,7 @@ class ScreenMode
 	{
 		final controls = MobileControls.instance;
 		if (controls != null && camera == controls.overlay)
-			return ClientPrefs.hitboxStretched;
+			return false;
 		if (ClientPrefs.screenMode != FULL || MP4Handler.playing)
 			return false;
 		return !(Std.isOfType(FlxG.state, PlayState) && camera == (cast FlxG.state : PlayState).camHUD);

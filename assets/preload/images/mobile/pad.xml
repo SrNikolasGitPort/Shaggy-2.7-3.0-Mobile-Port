@@ -8,6 +8,6 @@
 	<button id="b"     image="button_b"    x="1036" y="592" size="112"/>
 	<button id="x"     image="button_x"    x="1036" y="472" size="112"/>
 	<button id="y"     image="button_y"    x="1160" y="472" size="112"/>
-	<button id="flyUp"   image="arrow_up"   x="8" y="220" size="108"/>
-	<button id="flyDown" image="arrow_down" x="8" y="348" size="108"/>
+	<button id="flyUp"   image="arrow_up"   x="8" y="130" size="90"/>
+	<button id="flyDown" image="arrow_down" x="8" y="232" size="90"/>
 </pad>
