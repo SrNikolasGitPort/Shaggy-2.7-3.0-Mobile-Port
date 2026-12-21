@@ -1,0 +1,138 @@
+name: Release
+
+on:
+  push:
+    branches: [Mobile]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HAXE_VERSION: 4.3.6
+  RELEASE_TAG: MobilePort
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Haxe libraries
+        run: bash tools/setup_libs.sh
+
+      - name: Android SDK and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" "platforms;android-33" > /dev/null
+          haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
+          haxelib run lime config ANDROID_NDK_ROOT "$ANDROID_HOME/ndk/25.2.9519653"
+          haxelib run lime config JAVA_HOME "$JAVA_HOME"
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Fit the big sprite sheets for phones
+        run: |
+          pip install --quiet pillow
+          python3 tools/repack_atlases.py
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEY_PASS=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_NAME=$KEY_ALIAS" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -alias shaggymod -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass shaggymod -keypass shaggymod -dname "CN=Shaggy Mobile Port"
+            echo "KEY_PASS=shaggymod" >> "$GITHUB_ENV"
+            echo "KEY_NAME=shaggymod" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK
+        run: |
+          haxelib run lime build android -release -armv7 -arm64 \
+            --certificate-path="$RUNNER_TEMP/release.jks" --certificate-password="$KEY_PASS" \
+            --certificate-alias="$KEY_NAME" --certificate-alias-password="$KEY_PASS"
+          cp "$(find export/release/android/bin/app/build/outputs/apk -name '*.apk' | head -n 1)" ShaggyMod-Android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: ShaggyMod-Android.apk
+          retention-days: 3
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Haxe libraries
+        run: bash tools/setup_libs.sh
+
+      - name: Fit the big sprite sheets for phones
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow
+          "$RUNNER_TEMP/venv/bin/python" tools/repack_atlases.py
+
+      - name: Build app
+        run: haxelib run lime build ios -release -nosign
+
+      - name: Make IPA
+        run: |
+          brew install ldid
+          APP=$(find export/release/ios/build -name '*.app' -type d | head -n 1)
+          ldid -S "$APP/$(basename "$APP" .app)"
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qr ShaggyMod-iOS.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: ShaggyMod-iOS.ipa
+          retention-days: 3
+
+  release:
+    needs: [android, ios]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f "$RELEASE_TAG"
+          git push -f origin "refs/tags/$RELEASE_TAG"
+          gh release view "$RELEASE_TAG" > /dev/null 2>&1 || gh release create "$RELEASE_TAG" --verify-tag \
+            --title "Shaggy 3.0 FanMade Mobile Port" \
+            --notes "APK para Android 5.0 ou superior (32 e 64 bits) e IPA sem assinatura para iOS 12 ou superior."
+          gh release upload "$RELEASE_TAG" files/ShaggyMod-Android.apk files/ShaggyMod-iOS.ipa --clobber
