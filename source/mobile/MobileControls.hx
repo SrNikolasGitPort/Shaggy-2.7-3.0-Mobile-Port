@@ -75,7 +75,7 @@ class MobileControls extends FlxGroup
 	function currentLayout():String
 	{
 		final state = FlxG.state;
-		if (state == null || Std.isOfType(state.subState, CustomFadeTransition))
+		if (state == null || MobileInput.keyboardActive || Std.isOfType(state.subState, CustomFadeTransition))
 			return 'none';
 		if (MP4Handler.playing)
 			return 'tap';

@@ -15,15 +15,26 @@ class MobileInput
 	static final point:FlxPoint = FlxPoint.get();
 	static var started:Bool = false;
 	static var backHeld:Bool = false;
+	static var sending:Bool = false;
 
 	public static var backTapped(default, null):Bool = false;
+	public static var keyboardActive(default, null):Bool = false;
 
 	public static function init():Void
 	{
 		if (started)
 			return;
 		started = true;
-		FlxG.stage.addEventListener(TouchEvent.TOUCH_BEGIN, e -> quickTaps.push(e.touchPointID));
+		FlxG.stage.addEventListener(TouchEvent.TOUCH_BEGIN, e ->
+		{
+			quickTaps.push(e.touchPointID);
+			keyboardActive = false;
+		});
+		FlxG.stage.addEventListener(KeyboardEvent.KEY_DOWN, e ->
+		{
+			if (!sending && e.keyCode != flixel.input.keyboard.FlxKey.ESCAPE)
+				keyboardActive = true;
+		}, false, 1000);
 		FlxG.signals.preUpdate.add(update);
 		FlxG.signals.focusLost.add(releaseAll);
 		#if android
@@ -64,7 +75,9 @@ class MobileInput
 			keysDown.set(code, true);
 		else
 			keysDown.remove(code);
+		sending = true;
 		FlxG.stage.dispatchEvent(new KeyboardEvent(down ? KeyboardEvent.KEY_DOWN : KeyboardEvent.KEY_UP, true, false, 0, code));
+		sending = false;
 	}
 
 	static function updateBack():Void
