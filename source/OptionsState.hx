@@ -31,7 +31,7 @@ using StringTools;
 // TO DO: Redo the menu creation system for not being as dumb
 class OptionsState extends MusicBeatState
 {
-	var options:Array<String> = ['Language', 'Controls', 'Preferences', 'Reset data'];
+	var options:Array<String> = ['Language', #if mobile 'Mobile Controls' #else 'Controls' #end, 'Preferences', 'Reset data'];
 	private var grpOptions:FlxTypedGroup<Alphabet>;
 	private static var curSelected:Int = 0;
 	public static var menuBG:FlxSprite;
@@ -155,6 +155,11 @@ class OptionsState extends MusicBeatState
 
 				case 'Controls':
 					openSubState(new ControlsSubstate());
+
+				#if mobile
+				case 'Mobile Controls':
+					openSubState(new mobile.options.MobileOptionsSubState());
+				#end
 
 				case 'Preferences':
 					openSubState(new PreferencesSubstate());

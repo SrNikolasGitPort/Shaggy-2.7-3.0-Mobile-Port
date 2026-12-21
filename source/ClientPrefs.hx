@@ -15,7 +15,7 @@ class ClientPrefs {
 	public static var globalAntialiasing:Bool = true;
 	public static var noteSplashes:Bool = true;
 	public static var lowQuality:Bool = false;
-	public static var framerate:Int = 120;
+	public static var framerate:Int = #if mobile 60 #else 120 #end;
 	public static var cursing:Bool = true;
 	public static var violence:Bool = true;
 	public static var camZooms:Bool = true;
@@ -25,6 +25,8 @@ class ClientPrefs {
 	public static var imagesPersist:Bool = false;
 	public static var ghostTapping:Bool = true;
 	public static var hideTime:Bool = false;
+	public static var mobileAlpha:Float = 0.6;
+	public static var hitboxVisible:Bool = true;
 
 	public static var defaultKeys:Array<FlxKey> = [
 		A, LEFT,			//Note Left
@@ -116,6 +118,8 @@ class ClientPrefs {
 		FlxG.save.data.imagesPersist = imagesPersist;
 		FlxG.save.data.ghostTapping = ghostTapping;
 		FlxG.save.data.hideTime = hideTime;
+		FlxG.save.data.mobileAlpha = mobileAlpha;
+		FlxG.save.data.hitboxVisible = hitboxVisible;
 
 		var achieves:Array<String> = [];
 		for (i in 0...Achievements.achievementsUnlocked.length) {
@@ -196,6 +200,12 @@ class ClientPrefs {
 		}
 		if(FlxG.save.data.hideTime != null) {
 			hideTime = FlxG.save.data.hideTime;
+		}
+		if(FlxG.save.data.mobileAlpha != null) {
+			mobileAlpha = FlxG.save.data.mobileAlpha;
+		}
+		if(FlxG.save.data.hitboxVisible != null) {
+			hitboxVisible = FlxG.save.data.hitboxVisible;
 		}
 
 		var save:FlxSave = new FlxSave();
