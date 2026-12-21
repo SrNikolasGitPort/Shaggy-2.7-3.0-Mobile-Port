@@ -757,6 +757,22 @@ class MASKstate extends MusicBeatState
 		}
 	}
 
+	public static function unlockTalladega()
+	{
+		saveDataSetup();
+		FlxG.save.data.p_maskGot = [true, true, true, true];
+		FlxG.save.data.p_pGivenInd = [true, true, true, true];
+		FlxG.save.data.p_partsGiven = 4;
+		FlxG.save.data.ending = [true, true, true];
+		FlxG.save.flush();
+	}
+
+	public static function talladegaUnlocked():Bool
+	{
+		var ending:Array<Bool> = FlxG.save.data.ending;
+		return ending != null && ending[0] && ending[1] && ending[2];
+	}
+
 	public static function getProgress():Int
 	{
 		var p = 0;

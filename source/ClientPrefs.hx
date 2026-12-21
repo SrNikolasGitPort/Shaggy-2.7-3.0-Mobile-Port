@@ -27,6 +27,8 @@ class ClientPrefs {
 	public static var hideTime:Bool = false;
 	public static var mobileAlpha:Float = 0.6;
 	public static var hitboxVisible:Bool = true;
+	public static var hitboxAlpha:Float = 0.6;
+	public static var scrollSpeed:Float = 0;
 
 	public static var defaultKeys:Array<FlxKey> = [
 		A, LEFT,			//Note Left
@@ -100,6 +102,10 @@ class ClientPrefs {
 	];
 	public static var lastControls:Array<FlxKey> = defaultKeys.copy();
 
+	public static function songSpeed(chartSpeed:Float):Float {
+		return scrollSpeed > 0 ? scrollSpeed : chartSpeed;
+	}
+
 	public static function saveSettings() {
 		FlxG.save.data.downScroll = downScroll;
 		FlxG.save.data.middleScroll = middleScroll;
@@ -120,6 +126,8 @@ class ClientPrefs {
 		FlxG.save.data.hideTime = hideTime;
 		FlxG.save.data.mobileAlpha = mobileAlpha;
 		FlxG.save.data.hitboxVisible = hitboxVisible;
+		FlxG.save.data.hitboxAlpha = hitboxAlpha;
+		FlxG.save.data.scrollSpeed = scrollSpeed;
 
 		var achieves:Array<String> = [];
 		for (i in 0...Achievements.achievementsUnlocked.length) {
@@ -206,6 +214,12 @@ class ClientPrefs {
 		}
 		if(FlxG.save.data.hitboxVisible != null) {
 			hitboxVisible = FlxG.save.data.hitboxVisible;
+		}
+		if(FlxG.save.data.hitboxAlpha != null) {
+			hitboxAlpha = FlxG.save.data.hitboxAlpha;
+		}
+		if(FlxG.save.data.scrollSpeed != null) {
+			scrollSpeed = FlxG.save.data.scrollSpeed;
 		}
 
 		var save:FlxSave = new FlxSave();

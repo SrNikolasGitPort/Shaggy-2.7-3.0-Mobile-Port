@@ -1,14 +1,21 @@
 package mobile.options;
 
 import flixel.FlxG;
+import flixel.math.FlxMath;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import mobile.MobileControls;
 
 class MobileOptionsSubState extends MusicBeatSubstate
 {
+	static inline var OPACITY = 0;
+	static inline var HITBOX_OPACITY = 1;
+	static inline var HITBOX_VISIBLE = 2;
+	static inline var SCROLL_SPEED = 3;
+	static inline var TALLADEGA = 4;
+
 	var labels:Array<Alphabet> = [];
-	var opacityText:FlxText;
+	var values:Array<FlxText> = [];
 	var checkbox:CheckboxThingie;
 	var curSelected:Int = 0;
 	var holdTime:Float = 0;
@@ -18,21 +25,24 @@ class MobileOptionsSubState extends MusicBeatSubstate
 	{
 		super();
 
-		for (i => name in ['Mobile Controls Opacity', 'Hitbox Visible'])
+		final names = ['Mobile Controls Opacity', 'Hitbox Opacity', 'Hitbox Visible', 'Custom Scroll Speed', 'Unlock Talladega'];
+		for (i => name in names)
 		{
-			final label = new Alphabet(0, 200 + i * 200, name, true, false);
+			final label = new Alphabet(0, 250 + i * 170, name, true, false);
 			label.screenCenter(X);
 			labels.push(label);
 			add(label);
+
+			final value = new FlxText(0, label.y + 80, FlxG.width, '', 40);
+			value.setFormat(Paths.font('vcr.ttf'), 40, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			values.push(value);
+			add(value);
 		}
 
-		opacityText = new FlxText(0, 290, FlxG.width, '', 40);
-		opacityText.setFormat(Paths.font('vcr.ttf'), 40, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(opacityText);
-
-		checkbox = new CheckboxThingie(labels[1].x - 140, labels[1].y - 45);
+		checkbox = new CheckboxThingie();
 		checkbox.daValue = ClientPrefs.hitboxVisible;
 		add(checkbox);
+		placeCheckbox();
 
 		refreshText();
 		changeSelection();
@@ -51,56 +61,108 @@ class MobileOptionsSubState extends MusicBeatSubstate
 
 		if (controls.UI_UP_P || controls.UI_DOWN_P)
 		{
-			changeSelection(1);
+			changeSelection(controls.UI_UP_P ? -1 : 1);
 			FlxG.sound.play(Paths.sound('scrollMenu'));
 		}
 
-		if (curSelected == 0)
+		if (controls.UI_LEFT_P || controls.UI_RIGHT_P)
 		{
-			if (controls.UI_LEFT_P || controls.UI_RIGHT_P)
+			changeValue(controls.UI_LEFT_P ? -1 : 1);
+			holdTime = 0;
+		}
+		else if (controls.UI_LEFT || controls.UI_RIGHT)
+		{
+			holdTime += elapsed;
+			if (holdTime > 0.5)
 			{
-				changeOpacity(controls.UI_LEFT_P ? -0.1 : 0.1);
-				holdTime = 0;
-			}
-			else if (controls.UI_LEFT || controls.UI_RIGHT)
-			{
-				holdTime += elapsed;
-				if (holdTime > 0.5)
-				{
-					changeOpacity(controls.UI_LEFT ? -0.1 : 0.1);
-					holdTime = 0.4;
-				}
+				changeValue(controls.UI_LEFT ? -1 : 1);
+				holdTime = 0.4;
 			}
 		}
-		else if (controls.ACCEPT && waitAccept <= 0)
-		{
-			ClientPrefs.hitboxVisible = !ClientPrefs.hitboxVisible;
-			checkbox.daValue = ClientPrefs.hitboxVisible;
-			FlxG.sound.play(Paths.sound('scrollMenu'));
-		}
+
+		if (controls.ACCEPT && waitAccept <= 0)
+			accept();
 
 		if (waitAccept > 0)
 			waitAccept--;
+
+		final ratio = Math.min(1, elapsed * 10);
+		for (i => label in labels)
+		{
+			label.y = FlxMath.lerp(label.y, 250 + (i - curSelected) * 170, ratio);
+			values[i].y = label.y + 80;
+		}
+		placeCheckbox();
 	}
+
+	function placeCheckbox():Void
+		checkbox.setPosition(labels[HITBOX_VISIBLE].x - 140, labels[HITBOX_VISIBLE].y - 45);
 
 	function changeSelection(change:Int = 0):Void
 	{
-		curSelected = (curSelected + change) % labels.length;
+		curSelected = FlxMath.wrap(curSelected + change, 0, labels.length - 1);
 		for (i => label in labels)
+		{
 			label.alpha = i == curSelected ? 1 : 0.6;
+			values[i].alpha = label.alpha;
+		}
 	}
 
-	function changeOpacity(change:Float):Void
+	function changeValue(direction:Int):Void
 	{
-		final value = Math.round(Math.max(0, Math.min(1, ClientPrefs.mobileAlpha + change)) * 10) / 10;
-		if (value == ClientPrefs.mobileAlpha)
-			return;
-		ClientPrefs.mobileAlpha = value;
+		switch (curSelected)
+		{
+			case OPACITY:
+				final value = step(ClientPrefs.mobileAlpha, direction, 1);
+				if (value == ClientPrefs.mobileAlpha)
+					return;
+				ClientPrefs.mobileAlpha = value;
+				MobileControls.reload();
+			case HITBOX_OPACITY:
+				final value = step(ClientPrefs.hitboxAlpha, direction, 1);
+				if (value == ClientPrefs.hitboxAlpha)
+					return;
+				ClientPrefs.hitboxAlpha = value;
+			case SCROLL_SPEED:
+				var value = step(ClientPrefs.scrollSpeed, direction, 5);
+				if (value > 0 && value < 1)
+					value = direction > 0 ? 1 : 0;
+				if (value == ClientPrefs.scrollSpeed)
+					return;
+				ClientPrefs.scrollSpeed = value;
+			default:
+				return;
+		}
+
 		refreshText();
-		MobileControls.reload();
 		FlxG.sound.play(Paths.sound('scrollMenu'));
 	}
 
+	function step(current:Float, direction:Int, max:Float):Float
+		return Math.round(Math.max(0, Math.min(max, current + direction * 0.1)) * 10) / 10;
+
+	function accept():Void
+	{
+		switch (curSelected)
+		{
+			case HITBOX_VISIBLE:
+				ClientPrefs.hitboxVisible = !ClientPrefs.hitboxVisible;
+				checkbox.daValue = ClientPrefs.hitboxVisible;
+				FlxG.sound.play(Paths.sound('scrollMenu'));
+			case TALLADEGA:
+				if (MASKstate.talladegaUnlocked())
+					return;
+				MASKstate.unlockTalladega();
+				refreshText();
+				FlxG.sound.play(Paths.sound('confirmMenu'));
+		}
+	}
+
 	function refreshText():Void
-		opacityText.text = '< ${Math.round(ClientPrefs.mobileAlpha * 100)}% >';
+	{
+		values[OPACITY].text = '< ${Math.round(ClientPrefs.mobileAlpha * 100)}% >';
+		values[HITBOX_OPACITY].text = '< ${Math.round(ClientPrefs.hitboxAlpha * 100)}% >';
+		values[SCROLL_SPEED].text = ClientPrefs.scrollSpeed > 0 ? '< ${ClientPrefs.scrollSpeed} >' : '< Song Default >';
+		values[TALLADEGA].text = MASKstate.talladegaUnlocked() ? 'Unlocked' : 'Press A to unlock';
+	}
 }
