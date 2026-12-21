@@ -3,6 +3,7 @@
 	<!-- _________________________ Application Settings _________________________ -->
 
 	<app title="Friday Night Funkin' VS Shaggy" file="ShaggyMod" packageName="com.ninjamuffin99.funkin" package="com.ninjamuffin99.funkin" main="Main" version="0.2.7" company="ninjamuffin99" />
+	<app packageName="com.naikolas.shaggymod" package="com.naikolas.shaggymod" version="1.0.0" if="mobile" />
 
 	<!--Switch Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000" />
@@ -32,6 +33,10 @@
 	<!--Switch-specific-->
 	<window if="switch" orientation="landscape" fullscreen="true" width="0" height="0" resizable="true" />
 
+	<!--Android and iOS-->
+	<config:android target-sdk-version="33" minimum-sdk-version="21" if="android" />
+	<config:ios deployment="12.0" if="ios" />
+
 	<!-- _____________________________ Path Settings ____________________________ -->
 
 	<set name="BUILD_DIR" value="export/debug" if="debug" />
@@ -53,9 +58,15 @@
 	<define name="PRELOAD_ALL" unless="web" />
 	<define name="NO_PRELOAD_ALL" unless="PRELOAD_ALL"/>
 	
-	<section if="PRELOAD_ALL">
+	<section if="PRELOAD_ALL" unless="mobile">
 		<library name="songs"         preload="true" />
 		<library name="shared"        preload="true" />
+	</section>
+
+	<!--Phones don't have the memory to hold every song and sprite at once-->
+	<section if="mobile">
+		<library name="songs"         preload="false" />
+		<library name="shared"        preload="false" />
 	</section>
 	
 	<section if="NO_PRELOAD_ALL">
@@ -98,6 +109,7 @@
 	<!--In case you want to use the ui package-->
 	<haxelib name="flixel-ui" />
 	<haxelib name="linc_luajit" if="LUA_ALLOWED"/>
+	<haxelib name="hxvlc" if="mobile"/>
 	<haxelib name="faxe" if='switch'/>
 	<!--<haxelib name="polymod"/> -->
 	<haxelib name="discord_rpc" if="desktop"/>
