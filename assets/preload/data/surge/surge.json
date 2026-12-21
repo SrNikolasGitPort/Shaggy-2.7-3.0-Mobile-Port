@@ -7292,7 +7292,7 @@
 		"song": "Surge",
 		"sections": 0,
 		"validScore": true,
-		"needsVoices": true,
+		"needsVoices": false,
 		"bpm": 200,
 		"speed": 2.8
 	}

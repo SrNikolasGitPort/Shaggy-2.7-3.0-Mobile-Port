@@ -1,6 +1,7 @@
 Where-are-you:shaggy:0xFFCFCFCF
 Eruption:shaggy:0xFFF9BB00
 Kaio-ken:sshaggy:0xFFEA4747
+Surge:sshaggy:0xFFEA4747
 Whats-new:shaggy:0xFF01C6FF
 Blast:sshaggy:0xFFEBEBEB
 Spark:shaggy:0xFFCFCFCF

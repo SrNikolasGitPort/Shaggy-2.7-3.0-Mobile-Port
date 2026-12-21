@@ -111,13 +111,14 @@ class Main extends Sprite
 		mobile.MobileControls.init();
 		#end
 
-		#if !mobile
 		fpsVar = new FPS(10, 3, 0xFFFFFF);
+		#if mobile
+		fpsVar.scaleX = fpsVar.scaleY = Math.max(1, Lib.current.stage.stageHeight / 720);
+		#end
 		addChild(fpsVar);
 		if(fpsVar != null) {
 			fpsVar.visible = ClientPrefs.showFPS;
 		}
-		#end
 
 		#if html5
 		FlxG.autoPause = false;
