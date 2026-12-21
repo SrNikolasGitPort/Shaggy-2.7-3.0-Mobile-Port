@@ -70,6 +70,7 @@ class MP4Handler
 		new FlxTimer().start(0.3, _ ->
 		{
 			playing = false;
+			FlxG.autoPause = true;
 			FlxG.removeChild(video);
 			video.dispose();
 			video = null;
