@@ -103,6 +103,7 @@ class FreeplayState extends MusicBeatState
 		// LOAD CHARACTERS
 
 		bg = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
+		#if mobile mobile.ScreenMode.cover(bg); #end
 		bg.screenCenter(X);
 		bg.screenCenter(Y);
 		add(bg);

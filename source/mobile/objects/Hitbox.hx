@@ -2,6 +2,7 @@ package mobile.objects;
 
 import flixel.FlxG;
 import flixel.group.FlxGroup.FlxTypedGroup;
+import mobile.ScreenMode;
 
 class Hitbox extends FlxTypedGroup<TouchButton>
 {
@@ -12,7 +13,7 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 
 	public var lanes(default, null):Array<TouchButton> = [];
 
-	public function new(mania:Int, opacity:Float, showLanes:Bool)
+	public function new(mania:Int, opacity:Float, showLanes:Bool, stretched:Bool)
 	{
 		super();
 
@@ -20,10 +21,15 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 		final idle = showLanes ? opacity * 0.5 : 0;
 		final held = showLanes && opacity > 0 ? Math.min(1, idle + 0.45) : 0;
 
+		final edgeX = stretched ? ScreenMode.marginX : 0;
+		final edgeY = stretched ? ScreenMode.marginY : 0;
+		final width = FlxG.width + edgeX * 2;
+
 		for (i in 0...keys)
 		{
-			final x = Math.round(i * FlxG.width / keys);
-			final lane = new TouchButton(x, 0, MobileImages.get('lane'), Math.round((i + 1) * FlxG.width / keys) - x, FlxG.height);
+			final x = Math.round(i * width / keys - edgeX);
+			final next = Math.round((i + 1) * width / keys - edgeX);
+			final lane = new TouchButton(x, -edgeY, MobileImages.get('lane'), next - x, Math.ceil(FlxG.height + edgeY * 2));
 			lane.color = LANE_COLORS.get(Main.gfxLetter[Main.gfxIndex[mania][i]]) & 0xFFFFFF;
 			lane.startOnly = false;
 			lane.pressedScale = 1;

@@ -63,6 +63,7 @@ class MainMenuState extends MusicBeatState
 		bg.setGraphicSize(Std.int(bg.width));
 		bg.updateHitbox();
 		bg.screenCenter();
+		#if mobile mobile.ScreenMode.cover(bg); #end
 		bg.antialiasing = ClientPrefs.globalAntialiasing;
 		add(bg);
 
@@ -76,6 +77,7 @@ class MainMenuState extends MusicBeatState
 		magenta.setGraphicSize(Std.int(magenta.width));
 		magenta.updateHitbox();
 		magenta.screenCenter();
+		#if mobile mobile.ScreenMode.cover(magenta); #end
 		magenta.visible = false;
 		magenta.antialiasing = ClientPrefs.globalAntialiasing;
 		magenta.color = 0xFFfd719b;

@@ -29,6 +29,8 @@ class ClientPrefs {
 	public static var hitboxVisible:Bool = true;
 	public static var hitboxAlpha:Float = 0.6;
 	public static var scrollSpeed:Float = 0;
+	public static var screenMode:Int = 0;
+	public static var hitboxStretched:Bool = false;
 
 	public static var defaultKeys:Array<FlxKey> = [
 		A, LEFT,			//Note Left
@@ -128,6 +130,8 @@ class ClientPrefs {
 		FlxG.save.data.hitboxVisible = hitboxVisible;
 		FlxG.save.data.hitboxAlpha = hitboxAlpha;
 		FlxG.save.data.scrollSpeed = scrollSpeed;
+		FlxG.save.data.screenMode = screenMode;
+		FlxG.save.data.hitboxStretched = hitboxStretched;
 
 		var achieves:Array<String> = [];
 		for (i in 0...Achievements.achievementsUnlocked.length) {
@@ -221,6 +225,15 @@ class ClientPrefs {
 		if(FlxG.save.data.scrollSpeed != null) {
 			scrollSpeed = FlxG.save.data.scrollSpeed;
 		}
+		if(FlxG.save.data.screenMode != null) {
+			screenMode = FlxG.save.data.screenMode;
+		}
+		if(FlxG.save.data.hitboxStretched != null) {
+			hitboxStretched = FlxG.save.data.hitboxStretched;
+		}
+		#if mobile
+		mobile.ScreenMode.apply();
+		#end
 
 		var save:FlxSave = new FlxSave();
 		save.bind('controls', 'shaggymod');

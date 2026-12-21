@@ -5,14 +5,17 @@ import flixel.math.FlxMath;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import mobile.MobileControls;
+import mobile.ScreenMode;
 
 class MobileOptionsSubState extends MusicBeatSubstate
 {
 	static inline var OPACITY = 0;
 	static inline var HITBOX_OPACITY = 1;
 	static inline var HITBOX_VISIBLE = 2;
-	static inline var SCROLL_SPEED = 3;
-	static inline var TALLADEGA = 4;
+	static inline var HITBOX_POSITION = 3;
+	static inline var SCREEN_MODE = 4;
+	static inline var SCROLL_SPEED = 5;
+	static inline var TALLADEGA = 6;
 
 	var labels:Array<Alphabet> = [];
 	var values:Array<FlxText> = [];
@@ -25,7 +28,7 @@ class MobileOptionsSubState extends MusicBeatSubstate
 	{
 		super();
 
-		final names = ['Mobile Controls Opacity', 'Hitbox Opacity', 'Hitbox Visible', 'Custom Scroll Speed', 'Unlock Talladega'];
+		final names = ['Mobile Controls Opacity', 'Hitbox Opacity', 'Hitbox Visible', 'Hitbox Position', 'Screen Mode', 'Custom Scroll Speed', 'Unlock Talladega'];
 		for (i => name in names)
 		{
 			final label = new Alphabet(0, 250 + i * 170, name, true, false);
@@ -65,12 +68,14 @@ class MobileOptionsSubState extends MusicBeatSubstate
 			FlxG.sound.play(Paths.sound('scrollMenu'));
 		}
 
+		final repeats = curSelected != HITBOX_POSITION && curSelected != SCREEN_MODE;
+
 		if (controls.UI_LEFT_P || controls.UI_RIGHT_P)
 		{
 			changeValue(controls.UI_LEFT_P ? -1 : 1);
 			holdTime = 0;
 		}
-		else if (controls.UI_LEFT || controls.UI_RIGHT)
+		else if (repeats && (controls.UI_LEFT || controls.UI_RIGHT))
 		{
 			holdTime += elapsed;
 			if (holdTime > 0.5)
@@ -123,6 +128,12 @@ class MobileOptionsSubState extends MusicBeatSubstate
 				if (value == ClientPrefs.hitboxAlpha)
 					return;
 				ClientPrefs.hitboxAlpha = value;
+			case HITBOX_POSITION:
+				ClientPrefs.hitboxStretched = !ClientPrefs.hitboxStretched;
+			case SCREEN_MODE:
+				ClientPrefs.screenMode = FlxMath.wrap(ClientPrefs.screenMode + direction, 0, ScreenMode.NAMES.length - 1);
+				ScreenMode.apply();
+				MobileControls.reload();
 			case SCROLL_SPEED:
 				var value = step(ClientPrefs.scrollSpeed, direction, 5);
 				if (value > 0 && value < 1)
@@ -162,6 +173,8 @@ class MobileOptionsSubState extends MusicBeatSubstate
 	{
 		values[OPACITY].text = '< ${Math.round(ClientPrefs.mobileAlpha * 100)}% >';
 		values[HITBOX_OPACITY].text = '< ${Math.round(ClientPrefs.hitboxAlpha * 100)}% >';
+		values[HITBOX_POSITION].text = ClientPrefs.hitboxStretched ? '< Stretched >' : '< Normal >';
+		values[SCREEN_MODE].text = '< ${ScreenMode.NAMES[ClientPrefs.screenMode]} >';
 		values[SCROLL_SPEED].text = ClientPrefs.scrollSpeed > 0 ? '< ${ClientPrefs.scrollSpeed} >' : '< Song Default >';
 		values[TALLADEGA].text = MASKstate.talladegaUnlocked() ? 'Unlocked' : 'Press A to unlock';
 	}

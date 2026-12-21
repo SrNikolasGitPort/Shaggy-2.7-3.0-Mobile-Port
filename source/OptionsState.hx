@@ -51,6 +51,7 @@ class OptionsState extends MusicBeatState
 		menuBG.updateHitbox();
 		menuBG.screenCenter();
 		menuBG.antialiasing = ClientPrefs.globalAntialiasing;
+		#if mobile mobile.ScreenMode.cover(menuBG); #end
 		add(menuBG);
 
 		grpOptions = new FlxTypedGroup<Alphabet>();

@@ -136,7 +136,7 @@ class MobileControls extends FlxGroup
 		switch (parts[0])
 		{
 			case 'game':
-				hitbox = new Hitbox(Std.parseInt(parts[1]), ClientPrefs.hitboxAlpha, ClientPrefs.hitboxVisible);
+				hitbox = new Hitbox(Std.parseInt(parts[1]), ClientPrefs.hitboxAlpha, ClientPrefs.hitboxVisible, ClientPrefs.hitboxStretched);
 				addOverlay(hitbox);
 				pauseButton = new PauseButton(FlxG.width - PauseButton.SIZE - 5, 18);
 				addOverlay(pauseButton);
