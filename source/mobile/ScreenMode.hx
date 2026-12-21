@@ -59,6 +59,8 @@ class ScreenMode
 
 	static function updateCameras():Void
 	{
+		if (ClientPrefs.screenMode != FULL)
+			return;
 		for (camera in FlxG.cameras.list)
 		{
 			camera.updateScrollRect();

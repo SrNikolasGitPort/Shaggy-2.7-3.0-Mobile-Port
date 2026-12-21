@@ -30,6 +30,7 @@ class ClientPrefs {
 	public static var hitboxAlpha:Float = 0.6;
 	public static var scrollSpeed:Float = 0;
 	public static var screenMode:Int = 0;
+	public static var flyButtons:Bool = true;
 	public static var hitboxStretched:Bool = false;
 
 	public static var defaultKeys:Array<FlxKey> = [
@@ -131,6 +132,7 @@ class ClientPrefs {
 		FlxG.save.data.hitboxAlpha = hitboxAlpha;
 		FlxG.save.data.scrollSpeed = scrollSpeed;
 		FlxG.save.data.screenMode = screenMode;
+		FlxG.save.data.flyButtons = flyButtons;
 		FlxG.save.data.hitboxStretched = hitboxStretched;
 
 		var achieves:Array<String> = [];
@@ -224,6 +226,9 @@ class ClientPrefs {
 		}
 		if(FlxG.save.data.scrollSpeed != null) {
 			scrollSpeed = FlxG.save.data.scrollSpeed;
+		}
+		if(FlxG.save.data.flyButtons != null) {
+			flyButtons = FlxG.save.data.flyButtons;
 		}
 		if(FlxG.save.data.screenMode != null) {
 			screenMode = FlxG.save.data.screenMode;

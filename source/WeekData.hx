@@ -41,8 +41,9 @@ class WeekData {
 		'Soothing-power' => false,
 		'Thunderstorm' => true,
 		'Dissasembler' => true,
-		'Astral-calamity' => false,
-		'Talladega' => false,
+		'Astral-calamity' => true,
+		'Talladega' => true,
+		'Big-shot' => true,
 		'Mild-mania' => false,
 		'Purple-power' => false
 	];

@@ -14,12 +14,14 @@ class MobileOptionsSubState extends MusicBeatSubstate
 	static inline var HITBOX_VISIBLE = 2;
 	static inline var HITBOX_POSITION = 3;
 	static inline var SCREEN_MODE = 4;
-	static inline var SCROLL_SPEED = 5;
-	static inline var TALLADEGA = 6;
+	static inline var FLY_BUTTONS = 5;
+	static inline var SCROLL_SPEED = 6;
+	static inline var TALLADEGA = 7;
 
 	var labels:Array<Alphabet> = [];
 	var values:Array<FlxText> = [];
 	var checkbox:CheckboxThingie;
+	var flyCheckbox:CheckboxThingie;
 	var curSelected:Int = 0;
 	var holdTime:Float = 0;
 	var waitAccept:Int = 5;
@@ -28,7 +30,7 @@ class MobileOptionsSubState extends MusicBeatSubstate
 	{
 		super();
 
-		final names = ['Mobile Controls Opacity', 'Hitbox Opacity', 'Hitbox Visible', 'Hitbox Position', 'Screen Mode', 'Custom Scroll Speed', 'Unlock Talladega'];
+		final names = ['Mobile Controls Opacity', 'Hitbox Opacity', 'Hitbox Visible', 'Hitbox Position', 'Screen Mode', 'God Eater Buttons', 'Custom Scroll Speed', 'Unlock Talladega'];
 		for (i => name in names)
 		{
 			final label = new Alphabet(0, 250 + i * 170, name, true, false);
@@ -45,6 +47,9 @@ class MobileOptionsSubState extends MusicBeatSubstate
 		checkbox = new CheckboxThingie();
 		checkbox.daValue = ClientPrefs.hitboxVisible;
 		add(checkbox);
+		flyCheckbox = new CheckboxThingie();
+		flyCheckbox.daValue = ClientPrefs.flyButtons;
+		add(flyCheckbox);
 		placeCheckbox();
 
 		refreshText();
@@ -101,7 +106,10 @@ class MobileOptionsSubState extends MusicBeatSubstate
 	}
 
 	function placeCheckbox():Void
+	{
 		checkbox.setPosition(labels[HITBOX_VISIBLE].x - 140, labels[HITBOX_VISIBLE].y - 45);
+		flyCheckbox.setPosition(labels[FLY_BUTTONS].x - 140, labels[FLY_BUTTONS].y - 45);
+	}
 
 	function changeSelection(change:Int = 0):Void
 	{
@@ -159,6 +167,10 @@ class MobileOptionsSubState extends MusicBeatSubstate
 			case HITBOX_VISIBLE:
 				ClientPrefs.hitboxVisible = !ClientPrefs.hitboxVisible;
 				checkbox.daValue = ClientPrefs.hitboxVisible;
+				FlxG.sound.play(Paths.sound('scrollMenu'));
+			case FLY_BUTTONS:
+				ClientPrefs.flyButtons = !ClientPrefs.flyButtons;
+				flyCheckbox.daValue = ClientPrefs.flyButtons;
 				FlxG.sound.play(Paths.sound('scrollMenu'));
 			case TALLADEGA:
 				if (MASKstate.talladegaUnlocked())

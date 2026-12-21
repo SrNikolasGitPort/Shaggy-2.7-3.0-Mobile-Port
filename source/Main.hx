@@ -8,7 +8,6 @@ import openfl.Lib;
 import openfl.display.FPS;
 import openfl.display.Sprite;
 import openfl.events.Event;
-import openfl.text.TextFormat;
 
 class Main extends Sprite
 {
@@ -114,11 +113,7 @@ class Main extends Sprite
 
 		fpsVar = new FPS(10, 3, 0xFFFFFF);
 		#if mobile
-		final size = Math.round(26 * Math.max(1, stageHeight / 720));
-		fpsVar.defaultTextFormat = new TextFormat(Assets.getFont(Paths.font('vcr.ttf')).fontName, size, 0xFFFFFF);
-		fpsVar.autoSize = LEFT;
-		fpsVar.background = true;
-		fpsVar.backgroundColor = 0x000000;
+		fpsVar.scaleX = fpsVar.scaleY = Math.max(1, Lib.current.stage.stageHeight / 720);
 		FlxG.signals.preDraw.add(() -> {
 			fpsVar.x = FlxG.game.x + 10;
 			fpsVar.y = FlxG.game.y + 8;

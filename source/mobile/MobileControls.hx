@@ -97,7 +97,7 @@ class MobileControls extends FlxGroup
 			final game:PlayState = cast state;
 			if (!game.startedCountdown || game.endingSong || game.inCutscene)
 				return 'tap';
-			final flying = game.godCutEnd && game.godMoveBf && PlayState.SONG.song.toLowerCase() == 'god-eater';
+			final flying = ClientPrefs.flyButtons && game.godCutEnd && game.godMoveBf && PlayState.SONG.song.toLowerCase() == 'god-eater';
 			return 'game:${PlayState.mania}:$flying';
 		}
 
