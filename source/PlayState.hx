@@ -3037,6 +3037,11 @@ class PlayState extends MusicBeatState
 
 									default:
 										health -= 0.0475; //For testing purposes
+										if (combo > 5 && gf.animOffsets.exists('sad'))
+										{
+											gf.playAnim('sad');
+										}
+										combo = 0;
 										songMisses++;
 										vocals.volume = 0;
 										RecalculateRating();
@@ -3832,8 +3837,10 @@ class PlayState extends MusicBeatState
 
 		var seperatedScore:Array<Int> = [];
 
-		seperatedScore.push(Math.floor(combo / 100));
-		seperatedScore.push(Math.floor((combo - (seperatedScore[0] * 100)) / 10));
+		if (combo >= 1000)
+			seperatedScore.push(Math.floor(combo / 1000) % 10);
+		seperatedScore.push(Math.floor(combo / 100) % 10);
+		seperatedScore.push(Math.floor(combo / 10) % 10);
 		seperatedScore.push(combo % 10);
 
 		var daLoop:Int = 0;
