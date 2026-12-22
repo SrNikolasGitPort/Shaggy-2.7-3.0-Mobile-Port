@@ -71,11 +71,26 @@ jobs:
             echo "KEY_NAME=shaggymod" >> "$GITHUB_ENV"
           fi
 
+      - name: Gradle mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          allprojects {
+            buildscript.repositories.all { r -> if (r instanceof MavenArtifactRepository && r.url.toString().contains('repo.maven.apache.org')) r.url = mirror }
+            repositories.all { r -> if (r instanceof MavenArtifactRepository && r.url.toString().contains('repo.maven.apache.org')) r.url = mirror }
+          }
+          EOF
+
       - name: Build APK
         run: |
-          haxelib run lime build android -release \
-            --certificate-path="$RUNNER_TEMP/release.jks" --certificate-password="$KEY_PASS" \
-            --certificate-alias="$KEY_NAME" --certificate-alias-password="$KEY_PASS"
+          for i in 1 2 3 4; do
+            haxelib run lime build android -release \
+              --certificate-path="$RUNNER_TEMP/release.jks" --certificate-password="$KEY_PASS" \
+              --certificate-alias="$KEY_NAME" --certificate-alias-password="$KEY_PASS" && break
+            if [ "$i" = 4 ]; then exit 1; fi
+            sleep $((i * 45))
+          done
           cp "$(find export/release/android/bin/app/build/outputs/apk -name '*.apk' | head -n 1)" ShaggyMod-Android.apk
 
       - uses: actions/upload-artifact@v4
