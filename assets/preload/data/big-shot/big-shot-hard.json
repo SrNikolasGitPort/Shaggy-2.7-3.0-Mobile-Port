@@ -7245,7 +7245,7 @@
 		"song": "Big-shot",
 		"validScore": true,
 		"sections": 0,
-		"needsVoices": true,
+		"needsVoices": false,
 		"arrowSkin": "",
 		"speed": 2.5,
 		"bpm": 160
