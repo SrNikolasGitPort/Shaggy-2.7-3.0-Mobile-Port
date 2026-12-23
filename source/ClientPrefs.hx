@@ -28,7 +28,6 @@ class ClientPrefs {
 	public static var mobileAlpha:Float = 0.6;
 	public static var hitboxVisible:Bool = true;
 	public static var hitboxAlpha:Float = 0.6;
-	public static var scrollSpeed:Float = 0;
 	public static var screenMode:Int = 0;
 	public static var flyButtons:Bool = true;
 	public static var hitboxStretched:Bool = false;
@@ -105,10 +104,6 @@ class ClientPrefs {
 	];
 	public static var lastControls:Array<FlxKey> = defaultKeys.copy();
 
-	public static function songSpeed(chartSpeed:Float):Float {
-		return scrollSpeed > 0 ? scrollSpeed : chartSpeed;
-	}
-
 	public static function saveSettings() {
 		FlxG.save.data.downScroll = downScroll;
 		FlxG.save.data.middleScroll = middleScroll;
@@ -130,7 +125,6 @@ class ClientPrefs {
 		FlxG.save.data.mobileAlpha = mobileAlpha;
 		FlxG.save.data.hitboxVisible = hitboxVisible;
 		FlxG.save.data.hitboxAlpha = hitboxAlpha;
-		FlxG.save.data.scrollSpeed = scrollSpeed;
 		FlxG.save.data.screenMode = screenMode;
 		FlxG.save.data.flyButtons = flyButtons;
 		FlxG.save.data.hitboxStretched = hitboxStretched;
@@ -223,9 +217,6 @@ class ClientPrefs {
 		}
 		if(FlxG.save.data.hitboxAlpha != null) {
 			hitboxAlpha = FlxG.save.data.hitboxAlpha;
-		}
-		if(FlxG.save.data.scrollSpeed != null) {
-			scrollSpeed = FlxG.save.data.scrollSpeed;
 		}
 		if(FlxG.save.data.flyButtons != null) {
 			flyButtons = FlxG.save.data.flyButtons;

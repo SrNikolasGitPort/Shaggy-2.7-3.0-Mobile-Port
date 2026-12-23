@@ -75,7 +75,7 @@ class FunkinLua {
 		// Song/Week shit
 		set('curBpm', Conductor.bpm);
 		set('bpm', PlayState.SONG.bpm);
-		set('scrollSpeed', ClientPrefs.songSpeed(PlayState.SONG.speed));
+		set('scrollSpeed', PlayState.SONG.speed);
 		set('crochet', Conductor.crochet);
 		set('stepCrochet', Conductor.stepCrochet);
 		set('songLength', FlxG.sound.music.length);

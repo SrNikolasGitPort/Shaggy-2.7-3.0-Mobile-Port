@@ -770,6 +770,7 @@ class PreferencesSubstate extends MusicBeatSubstate
 		'Note Delay',
 		'Hide HUD',
 		'Hide Song Length',
+		'Note Splashes',
 		'Flashing Lights',
 		'Camera Zooms',
 		'FPS Counter'

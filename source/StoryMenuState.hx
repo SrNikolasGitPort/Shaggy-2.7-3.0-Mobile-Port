@@ -43,8 +43,8 @@ class StoryMenuState extends MusicBeatState
 		['shaggy', 'bf', 'gf'],
 		['shaggy', 'bf', 'gf'],
 		['shaggy', 'bf', 'gf'],
-		['pshaggy', 'bf', 'gf'],
 		['shaggymatt', 'bf', 'gf'],
+		['pshaggy', 'bf', 'gf'],
 		['rshaggy', 'bf', 'gf'],
 		['wbshaggy', 'bf', 'gf'],
 		['', 'bf', 'gf']
@@ -55,8 +55,8 @@ class StoryMenuState extends MusicBeatState
 		"First encounter",
 		"The rematch",
 		"The j",
-		"Ultimate destruction",
 		"Cruel revelation",
+		"Ultimate destruction",
 		"Bonus match",
 		"Special Kombat with the third of his kind",
 		"The finale"
@@ -67,8 +67,8 @@ class StoryMenuState extends MusicBeatState
 		'halloween',		
 		'halloween',
 		'halloween',
-		'sky',
 		'boxin',
+		'sky',
 		'outside',
 		'lava',
 		'blank'

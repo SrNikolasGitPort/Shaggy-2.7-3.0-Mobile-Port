@@ -15,8 +15,6 @@ class MobileOptionsSubState extends MusicBeatSubstate
 	static inline var HITBOX_POSITION = 3;
 	static inline var SCREEN_MODE = 4;
 	static inline var FLY_BUTTONS = 5;
-	static inline var SCROLL_SPEED = 6;
-	static inline var TALLADEGA = 7;
 
 	var labels:Array<Alphabet> = [];
 	var values:Array<FlxText> = [];
@@ -30,7 +28,7 @@ class MobileOptionsSubState extends MusicBeatSubstate
 	{
 		super();
 
-		final names = ['Mobile Controls Opacity', 'Hitbox Opacity', 'Hitbox Visible', 'Hitbox Position', 'Screen Mode', 'God Eater Buttons', 'Custom Scroll Speed', 'Unlock Talladega'];
+		final names = ['Mobile Controls Opacity', 'Hitbox Opacity', 'Hitbox Visible', 'Hitbox Position', 'Screen Mode', 'God Eater Buttons'];
 		for (i => name in names)
 		{
 			final label = new Alphabet(0, 250 + i * 170, name, true, false);
@@ -142,13 +140,6 @@ class MobileOptionsSubState extends MusicBeatSubstate
 				ClientPrefs.screenMode = FlxMath.wrap(ClientPrefs.screenMode + direction, 0, ScreenMode.NAMES.length - 1);
 				ScreenMode.apply();
 				MobileControls.reload();
-			case SCROLL_SPEED:
-				var value = step(ClientPrefs.scrollSpeed, direction, 5);
-				if (value > 0 && value < 1)
-					value = direction > 0 ? 1 : 0;
-				if (value == ClientPrefs.scrollSpeed)
-					return;
-				ClientPrefs.scrollSpeed = value;
 			default:
 				return;
 		}
@@ -172,12 +163,6 @@ class MobileOptionsSubState extends MusicBeatSubstate
 				ClientPrefs.flyButtons = !ClientPrefs.flyButtons;
 				flyCheckbox.daValue = ClientPrefs.flyButtons;
 				FlxG.sound.play(Paths.sound('scrollMenu'));
-			case TALLADEGA:
-				if (MASKstate.talladegaUnlocked())
-					return;
-				MASKstate.unlockTalladega();
-				refreshText();
-				FlxG.sound.play(Paths.sound('confirmMenu'));
 		}
 	}
 
@@ -187,7 +172,5 @@ class MobileOptionsSubState extends MusicBeatSubstate
 		values[HITBOX_OPACITY].text = '< ${Math.round(ClientPrefs.hitboxAlpha * 100)}% >';
 		values[HITBOX_POSITION].text = ClientPrefs.hitboxStretched ? '< Stretched >' : '< Normal >';
 		values[SCREEN_MODE].text = '< ${ScreenMode.NAMES[ClientPrefs.screenMode]} >';
-		values[SCROLL_SPEED].text = ClientPrefs.scrollSpeed > 0 ? '< ${ClientPrefs.scrollSpeed} >' : '< Song Default >';
-		values[TALLADEGA].text = MASKstate.talladegaUnlocked() ? 'Unlocked' : 'Press A to unlock';
 	}
 }

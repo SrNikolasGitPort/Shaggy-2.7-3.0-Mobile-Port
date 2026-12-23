@@ -151,7 +151,7 @@ class Note extends FlxSprite
 			{
 				prevNote.animation.play(Main.gfxLetter[Main.gfxIndex[mania][noteData]] + ' hold');
 
-				prevNote.scale.y *= Conductor.stepCrochet / 100 * 1.5 * ClientPrefs.songSpeed(PlayState.SONG.speed);
+				prevNote.scale.y *= Conductor.stepCrochet / 100 * 1.5 * PlayState.SONG.speed;
 				prevNote.updateHitbox();
 				// prevNote.setGraphicSize();
 			}
