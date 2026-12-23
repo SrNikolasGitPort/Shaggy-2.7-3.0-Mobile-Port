@@ -8,8 +8,8 @@ class WeekData {
 		['Where-are-you', 'Eruption', 'Kaio-ken'],
 		['Whats-new', 'Blast', 'Super-saiyan'],
 		['Double-God-Gateway', 'Spark'],
-		['GOD-EATER'],
 		['Press to download!'],
+		['GOD-EATER'],
 		['Soothing-power', 'Thunderstorm', 'Dissasembler'],
 		['Astral-calamity'],
 		['Mild-mania','cutscene','Purple-power'],
@@ -20,8 +20,8 @@ class WeekData {
 		['Kaio-ken'],
 		['Blast', 'Super-saiyan'],
 	    ['Double-God-Gateway', 'Spark'],
-		['GOD-EATER'],
 		['Press to download!'],
+		['GOD-EATER'],
 		['Thunderstorm', 'Dissasembler'],
 		[''],
 		[' ']
@@ -41,8 +41,9 @@ class WeekData {
 		'Soothing-power' => false,
 		'Thunderstorm' => true,
 		'Dissasembler' => true,
-		'Astral-calamity' => false,
-		'Talladega' => false,
+		'Astral-calamity' => true,
+		'Talladega' => true,
+		'Big-shot' => true,
 		'Mild-mania' => false,
 		'Purple-power' => false
 	];

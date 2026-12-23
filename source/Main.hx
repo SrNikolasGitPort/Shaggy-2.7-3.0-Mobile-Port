@@ -84,6 +84,10 @@ class Main extends Sprite
 		var stageWidth:Int = Lib.current.stage.stageWidth;
 		var stageHeight:Int = Lib.current.stage.stageHeight;
 
+		#if mobile
+		zoom = 1;
+		#end
+
 		if (zoom == -1)
 		{
 			var ratioX:Float = stageWidth / gameWidth;
@@ -97,15 +101,28 @@ class Main extends Sprite
 		initialState = TitleState;
 		#end
 
+		#if mobile
+		initialState = mobile.states.MobileInitState;
+		#end
+
 		addChild(new FlxGame(gameWidth, gameHeight, initialState, zoom, framerate, framerate, skipSplash, startFullscreen));
 
-		#if !mobile
+		#if mobile
+		mobile.MobileControls.init();
+		#end
+
 		fpsVar = new FPS(10, 3, 0xFFFFFF);
+		#if mobile
+		fpsVar.scaleX = fpsVar.scaleY = Math.max(1, Lib.current.stage.stageHeight / 720);
+		FlxG.signals.preDraw.add(() -> {
+			fpsVar.x = FlxG.game.x + 10;
+			fpsVar.y = FlxG.game.y + 8;
+		});
+		#end
 		addChild(fpsVar);
 		if(fpsVar != null) {
 			fpsVar.visible = ClientPrefs.showFPS;
 		}
-		#end
 
 		#if html5
 		FlxG.autoPause = false;

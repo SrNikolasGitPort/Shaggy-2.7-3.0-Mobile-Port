@@ -137,12 +137,12 @@ class LoadingState extends MusicBeatState
 	
 	static function getSongPath()
 	{
-		return Paths.inst(PlayState.SONG.song);
+		return Paths.inst(Song.audioName(PlayState.SONG));
 	}
 	
 	static function getVocalPath()
 	{
-		return Paths.voices(PlayState.SONG.song);
+		return Paths.voices(Song.audioName(PlayState.SONG));
 	}
 	
 	inline static public function loadAndSwitchState(target:FlxState, stopMusic = false)

@@ -26,7 +26,6 @@ class NoteSplash extends FlxSprite
 	}
 
 	public function setupNoteSplash(x:Float, y:Float, note:Int = 0, noteType:Int = 0) {
-		setPosition(x - Note.swagWidth * 0.95, y - Note.swagWidth);
 		alpha = 0.6;
 
 		if(lastNoteType != noteType) {
@@ -43,6 +42,11 @@ class NoteSplash extends FlxSprite
 			lastNoteType = noteType;
 		}
 
+		var color:Int = Main.gfxHud[PlayState.SONG.mania][note % Main.ammo[PlayState.SONG.mania]];
+		var spaceNote:Bool = color > 3;
+		if(spaceNote) color = 1;
+		note = color;
+
 		switch(noteType) {
 			case 3:
 				colorSwap.hue = 0;
@@ -50,14 +54,23 @@ class NoteSplash extends FlxSprite
 				colorSwap.brightness = 0;
 			
 			default:
-				colorSwap.hue = ClientPrefs.arrowHSV[note % 4][0] / 360;
-				colorSwap.saturation = ClientPrefs.arrowHSV[note % 4][1] / 100;
-				colorSwap.brightness = ClientPrefs.arrowHSV[note % 4][2] / 100;
+				if(spaceNote) {
+					colorSwap.hue = 0;
+					colorSwap.saturation = -1;
+					colorSwap.brightness = 0;
+				} else {
+					colorSwap.hue = ClientPrefs.arrowHSV[color][0] / 360;
+					colorSwap.saturation = ClientPrefs.arrowHSV[color][1] / 100;
+					colorSwap.brightness = ClientPrefs.arrowHSV[color][2] / 100;
+				}
 		}
-		offset.set(10, 10);
 
 		var animNum:Int = FlxG.random.int(1, 2);
 		animation.play('note' + note + '-' + animNum, true);
+		var size:Float = Note.scales[PlayState.SONG.mania] / Note.scales[0];
+		scale.set(size, size);
+		updateHitbox();
+		setPosition(x - width / 2, y - height / 2);
 		animation.curAnim.frameRate = 24 + FlxG.random.int(-2, 2);
 	}
 

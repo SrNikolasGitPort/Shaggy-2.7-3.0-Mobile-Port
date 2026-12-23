@@ -15,7 +15,7 @@ class ClientPrefs {
 	public static var globalAntialiasing:Bool = true;
 	public static var noteSplashes:Bool = true;
 	public static var lowQuality:Bool = false;
-	public static var framerate:Int = 120;
+	public static var framerate:Int = #if mobile 60 #else 120 #end;
 	public static var cursing:Bool = true;
 	public static var violence:Bool = true;
 	public static var camZooms:Bool = true;
@@ -25,6 +25,12 @@ class ClientPrefs {
 	public static var imagesPersist:Bool = false;
 	public static var ghostTapping:Bool = true;
 	public static var hideTime:Bool = false;
+	public static var mobileAlpha:Float = 0.6;
+	public static var hitboxVisible:Bool = true;
+	public static var hitboxAlpha:Float = 0.6;
+	public static var screenMode:Int = 0;
+	public static var flyButtons:Bool = true;
+	public static var hitboxStretched:Bool = false;
 
 	public static var defaultKeys:Array<FlxKey> = [
 		A, LEFT,			//Note Left
@@ -116,6 +122,12 @@ class ClientPrefs {
 		FlxG.save.data.imagesPersist = imagesPersist;
 		FlxG.save.data.ghostTapping = ghostTapping;
 		FlxG.save.data.hideTime = hideTime;
+		FlxG.save.data.mobileAlpha = mobileAlpha;
+		FlxG.save.data.hitboxVisible = hitboxVisible;
+		FlxG.save.data.hitboxAlpha = hitboxAlpha;
+		FlxG.save.data.screenMode = screenMode;
+		FlxG.save.data.flyButtons = flyButtons;
+		FlxG.save.data.hitboxStretched = hitboxStretched;
 
 		var achieves:Array<String> = [];
 		for (i in 0...Achievements.achievementsUnlocked.length) {
@@ -197,6 +209,27 @@ class ClientPrefs {
 		if(FlxG.save.data.hideTime != null) {
 			hideTime = FlxG.save.data.hideTime;
 		}
+		if(FlxG.save.data.mobileAlpha != null) {
+			mobileAlpha = FlxG.save.data.mobileAlpha;
+		}
+		if(FlxG.save.data.hitboxVisible != null) {
+			hitboxVisible = FlxG.save.data.hitboxVisible;
+		}
+		if(FlxG.save.data.hitboxAlpha != null) {
+			hitboxAlpha = FlxG.save.data.hitboxAlpha;
+		}
+		if(FlxG.save.data.flyButtons != null) {
+			flyButtons = FlxG.save.data.flyButtons;
+		}
+		if(FlxG.save.data.screenMode != null) {
+			screenMode = FlxG.save.data.screenMode;
+		}
+		if(FlxG.save.data.hitboxStretched != null) {
+			hitboxStretched = FlxG.save.data.hitboxStretched;
+		}
+		#if mobile
+		mobile.ScreenMode.apply();
+		#end
 
 		var save:FlxSave = new FlxSave();
 		save.bind('controls', 'shaggymod');

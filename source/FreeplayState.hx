@@ -103,6 +103,7 @@ class FreeplayState extends MusicBeatState
 		// LOAD CHARACTERS
 
 		bg = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
+		#if mobile mobile.ScreenMode.cover(bg); #end
 		bg.screenCenter(X);
 		bg.screenCenter(Y);
 		add(bg);
@@ -260,12 +261,12 @@ class FreeplayState extends MusicBeatState
 			var poop:String = Highscore.formatSong(songs[curSelected].songName.toLowerCase(), curDifficulty);
 			PlayState.SONG = Song.loadFromJson(poop, songs[curSelected].songName.toLowerCase());
 			if (PlayState.SONG.needsVoices)
-				vocals = new FlxSound().loadEmbedded(Paths.voices(PlayState.SONG.song));
+				vocals = new FlxSound().loadEmbedded(Paths.voices(Song.audioName(PlayState.SONG)));
 			else
 				vocals = new FlxSound();
 
 			FlxG.sound.list.add(vocals);
-			FlxG.sound.playMusic(Paths.inst(PlayState.SONG.song), 0.7);
+			FlxG.sound.playMusic(Paths.inst(Song.audioName(PlayState.SONG)), 0.7);
 			vocals.play();
 			vocals.persist = true;
 			vocals.looped = true;
@@ -314,13 +315,18 @@ class FreeplayState extends MusicBeatState
 		vocals = null;
 	}
 
+	function difficultyCount():Int
+	{
+		return songs[curSelected].songName.toLowerCase() == 'purple-power' ? CoolUtil.difficultyStuff.length : CoolUtil.BASE_DIFFICULTIES;
+	}
+
 	function changeDiff(change:Int = 0)
 	{
 		curDifficulty += change;
 
 		if (curDifficulty < 0)
-			curDifficulty = CoolUtil.difficultyStuff.length-1;
-		if (curDifficulty >= CoolUtil.difficultyStuff.length)
+			curDifficulty = difficultyCount() - 1;
+		if (curDifficulty >= difficultyCount())
 			curDifficulty = 0;
 
 		#if !switch
@@ -329,7 +335,7 @@ class FreeplayState extends MusicBeatState
 		#end
 
 		PlayState.storyDifficulty = curDifficulty;
-		var diffTxt = ['MANIA', 'EASY', 'CANON'];
+		var diffTxt = ['MANIA', 'EASY', 'CANON', 'EASY NEW', 'CANON NEW'];
 		diffText.text = '< ' + diffTxt[curDifficulty] + ' >';
 		positionHighscore();
 	}
@@ -388,6 +394,8 @@ class FreeplayState extends MusicBeatState
 				// item.setGraphicSize(Std.int(item.width));
 			}
 		}
+		if (curDifficulty >= difficultyCount())
+			curDifficulty -= 2;
 		changeDiff();
 	}
 

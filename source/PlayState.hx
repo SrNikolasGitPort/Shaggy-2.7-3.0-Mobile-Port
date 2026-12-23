@@ -41,6 +41,9 @@ import lime.utils.Assets;
 import openfl.display.BlendMode;
 import openfl.display.StageQuality;
 import openfl.filters.ShaderFilter;
+#if mobile
+import mobile.MobileControls;
+#end
 import openfl.media.Video;
 import Achievements;
 import openfl.utils.Assets as OpenFlAssets;
@@ -277,6 +280,10 @@ class PlayState extends MusicBeatState
 
 	override public function create()
 	{
+		#if mobile
+		openfl.utils.Assets.cache.clear('songs:');
+		#end
+
 		if (FlxG.sound.music != null)
 			FlxG.sound.music.stop();
 
@@ -1656,7 +1663,7 @@ class PlayState extends MusicBeatState
 		previousFrameTime = FlxG.game.ticks;
 		lastReportedPlayheadPosition = 0;
 
-		FlxG.sound.playMusic(Paths.inst(PlayState.SONG.song), 1, false);
+		FlxG.sound.playMusic(Paths.inst(Song.audioName(PlayState.SONG)), 1, false);
 		FlxG.sound.music.onComplete = finishSong;
 		vocals.play();
 
@@ -1692,12 +1699,12 @@ class PlayState extends MusicBeatState
 		curSong = songData.song;
 
 		if (SONG.needsVoices)
-			vocals = new FlxSound().loadEmbedded(Paths.voices(PlayState.SONG.song));
+			vocals = new FlxSound().loadEmbedded(Paths.voices(Song.audioName(PlayState.SONG)));
 		else
 			vocals = new FlxSound();
 
 		FlxG.sound.list.add(vocals);
-		FlxG.sound.list.add(new FlxSound().loadEmbedded(Paths.inst(PlayState.SONG.song)));
+		FlxG.sound.list.add(new FlxSound().loadEmbedded(Paths.inst(Song.audioName(PlayState.SONG))));
 
 		notes = new FlxTypedGroup<Note>();
 		add(notes);
@@ -1713,7 +1720,7 @@ class PlayState extends MusicBeatState
 
 		var songName:String = SONG.song.toLowerCase();
 		var file:String = Paths.json(songName + '/events');
-		#if sys
+		#if (sys && !mobile)
 		if (sys.FileSystem.exists(file)) {
 		#else
 		if (OpenFlAssets.exists(file)) {
@@ -2675,7 +2682,12 @@ class PlayState extends MusicBeatState
 		}
 		botplayTxt.visible = cpuControlled;
 
-		if (FlxG.keys.justPressed.ENTER && startedCountdown && canPause)
+		var pausePressed:Bool = FlxG.keys.justPressed.ENTER;
+		#if mobile
+		pausePressed = pausePressed || MobileControls.pauseRequested();
+		#end
+
+		if (pausePressed && startedCountdown && canPause)
 		{
 			var ret:Dynamic = callOnLuas('onPause', []);
 			if(ret != FunkinLua.Function_Stop) {
@@ -3025,6 +3037,11 @@ class PlayState extends MusicBeatState
 
 									default:
 										health -= 0.0475; //For testing purposes
+										if (combo > 5 && gf.animOffsets.exists('sad'))
+										{
+											gf.playAnim('sad');
+										}
+										combo = 0;
 										songMisses++;
 										vocals.volume = 0;
 										RecalculateRating();
@@ -3820,8 +3837,10 @@ class PlayState extends MusicBeatState
 
 		var seperatedScore:Array<Int> = [];
 
-		seperatedScore.push(Math.floor(combo / 100));
-		seperatedScore.push(Math.floor((combo - (seperatedScore[0] * 100)) / 10));
+		if (combo >= 1000)
+			seperatedScore.push(Math.floor(combo / 1000) % 10);
+		seperatedScore.push(Math.floor(combo / 100) % 10);
+		seperatedScore.push(Math.floor(combo / 10) % 10);
 		seperatedScore.push(combo % 10);
 
 		var daLoop:Int = 0;
@@ -4020,6 +4039,15 @@ class PlayState extends MusicBeatState
 				controlHoldArray = nH;
 		}
 
+		#if mobile
+		for (i in 0...controlArray.length)
+		{
+			controlArray[i] = controlArray[i] || MobileControls.laneJustPressed(i);
+			controlHoldArray[i] = controlHoldArray[i] || MobileControls.lanePressed(i);
+			controlReleaseArray[i] = controlReleaseArray[i] || MobileControls.laneJustReleased(i);
+		}
+		#end
+
 		var anyH = false;
 		var anyP = false;
 		var anyR = false;
@@ -4182,7 +4210,7 @@ class PlayState extends MusicBeatState
 				controlArray = nP;
 		}
 		for (i in 0...controlArray.length) {
-			if(controlArray[i]) {
+			if(controlArray[i] #if mobile || MobileControls.laneJustPressed(i) #end) {
 				noteMiss(i);
 				callOnLuas('noteMissPress', [i]);
 			}
@@ -4295,7 +4323,7 @@ class PlayState extends MusicBeatState
 				if(note.isSustainNote && !note.animation.curAnim.name.endsWith('end')) {
 					time += 0.15;
 				}
-				StrumPlayAnim(false, Std.int(Math.abs(note.noteData)) % 4, time);
+				StrumPlayAnim(false, Std.int(Math.abs(note.noteData)) % Main.ammo[mania], time);
 			} else {
 				playerStrums.forEach(function(spr:StrumNote)
 				{
@@ -4331,14 +4359,14 @@ class PlayState extends MusicBeatState
 	}
 
 	function spawnNoteSplashOnNote(note:Note) {
-		/*
 		if(ClientPrefs.noteSplashes && note != null) {
 			var strum:StrumNote = playerStrums.members[note.noteData];
 			if(strum != null) {
-				spawnNoteSplash(strum.x, strum.y, note.noteData, note.noteType);
+				var cx:Float = strum.x - strum.offset.x + strum.frameWidth * 0.5;
+				var cy:Float = strum.y - strum.offset.y + strum.frameHeight * 0.5;
+				spawnNoteSplash(cx, cy, note.noteData, note.noteType);
 			}
 		}
-		*/
 	}
 
 	public function spawnNoteSplash(x:Float, y:Float, data:Int, type:Int) {
