@@ -5,10 +5,7 @@ import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.group.FlxSpriteGroup;
 import flixel.math.FlxMath;
-import flixel.text.FlxText;
 import flixel.util.FlxColor;
-import openfl.utils.Assets;
-import openfl.utils.AssetType;
 
 class MenuItem extends FlxSpriteGroup
 {
@@ -19,16 +16,7 @@ class MenuItem extends FlxSpriteGroup
 	public function new(x:Float, y:Float, weekNum:Int = 0)
 	{
 		super(x, y);
-		var img:Dynamic = Paths.image('storymenu/week' + WeekData.getWeekNumber(weekNum));
-		if(!Std.isOfType(img, String) || Assets.exists(img, AssetType.IMAGE)) {
-			week = new FlxSprite().loadGraphic(img);
-		} else {
-			week = new FlxSprite().makeGraphic(466, 131, FlxColor.TRANSPARENT);
-			var fallback:FlxText = new FlxText(0, 28, 466, 'FINALE', 72);
-			fallback.setFormat(Paths.font('vcr.ttf'), 72, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-			fallback.borderSize = 4;
-			add(fallback);
-		}
+		week = new FlxSprite().loadGraphic(Paths.image('storymenu/week' + WeekData.getWeekNumber(weekNum)));
 		//trace('Test added: ' + WeekData.getWeekNumber(weekNum) + ' (' + weekNum + ')');
 		week.antialiasing = ClientPrefs.globalAntialiasing;
 		add(week);
