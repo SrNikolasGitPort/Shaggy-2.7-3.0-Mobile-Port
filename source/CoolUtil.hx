@@ -17,8 +17,12 @@ class CoolUtil
 	public static var difficultyStuff:Array<Dynamic> = [
 		['Easy', '-easy'],
 		['Normal', ''],
-		['Hard', '-hard']
+		['Hard', '-hard'],
+		['Easy New', '-new'],
+		['Canon New', '-hard-new']
 	];
+
+	public static inline var BASE_DIFFICULTIES:Int = 3;
 
 	public static function difficultyString():String
 	{
@@ -34,7 +38,7 @@ class CoolUtil
 
 	public static function coolTextFile(path:String):Array<String>
 	{
-		#if sys
+		#if (sys && !mobile)
 		var daList:Array<String> = File.getContent(path).trim().split('\n');
 		#else
 		var daList:Array<String> = Assets.getText(path).trim().split('\n');

@@ -113,7 +113,8 @@ class MASKstate extends MusicBeatState
 		#end
 
 		introWait = 200;
-		FlxG.sound.music.fadeOut(1, 0);
+		if (FlxG.sound.music != null)
+			FlxG.sound.music.fadeOut(1, 0);
 		musicPlaying = false;
 
 		camGame = new FlxCamera();
@@ -509,7 +510,7 @@ class MASKstate extends MusicBeatState
 		{
 			wFlash.alpha -= 0.003;
 		}
-		if (musicPlaying && badMenu != null && goodMenu != null)
+		if (musicPlaying && badMenu != null && goodMenu != null && FlxG.sound.music != null)
 		{
 			if (musicIsGood)
 			{
@@ -541,11 +542,11 @@ class MASKstate extends MusicBeatState
 	function hintLoad()
 	{
 		var file = '';
-		var check = FlxG.save.data.p_first[nid['FacePartIntro']];
+		var check = FlxG.save.data.p_first[nid['FacePartsIntro']];
 		if (check)
 		{
 			file = 'hint/intro';
-			FlxG.save.data.p_first[nid['FacePartIntro']] = false;
+			FlxG.save.data.p_first[nid['FacePartsIntro']] = false;
 		}
 		else
 		{
@@ -607,7 +608,8 @@ class MASKstate extends MusicBeatState
 			{
 				badMenu.volume = 1;
 			}
-			badMenu.time = FlxG.sound.music.time;
+			if (FlxG.sound.music != null)
+				badMenu.time = FlxG.sound.music.time;
 		}
 		super.onFocus();
 	}
@@ -616,6 +618,23 @@ class MASKstate extends MusicBeatState
 	{
 		if (badMenu != null) badMenu.volume = 0;
 		super.onFocusLost();
+	}
+
+	override function destroy()
+	{
+		if (goodMenu != null)
+		{
+			goodMenu.stop();
+			goodMenu.destroy();
+			goodMenu = null;
+		}
+		if (badMenu != null)
+		{
+			badMenu.stop();
+			badMenu.destroy();
+			badMenu = null;
+		}
+		super.destroy();
 	}
 
 	function updateOptions()
@@ -668,23 +687,23 @@ class MASKstate extends MusicBeatState
 					FlxG.sound.playMusic(Paths.music('MASK/phantomIntro'));
 					FlxG.sound.music.fadeIn(0, 1, 1);
 				case 'musicStop':
-					FlxG.sound.music.stop();
+					if (FlxG.sound.music != null) FlxG.sound.music.stop();
 				case 'musicInit':
 					musicInit();
 				case 'songGood':
-					badMenu.volume = 0;
-					FlxG.sound.music.volume = 1;
+					if (badMenu != null) badMenu.volume = 0;
+					if (FlxG.sound.music != null) FlxG.sound.music.volume = 1;
 					musicIsGood = true;
 
 				case 'songScary':
-					badMenu.volume = 1;
-					FlxG.sound.music.volume = 0;
+					if (badMenu != null) badMenu.volume = 1;
+					if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;
 					musicIsGood = false;
 
 				case 'fadeOut':
-					FlxG.sound.music.fadeOut(1, 0);
+					if (FlxG.sound.music != null) FlxG.sound.music.fadeOut(1, 0);
 				case 'fadeIn':
-					FlxG.sound.music.volume = 1;
+					if (FlxG.sound.music != null) FlxG.sound.music.volume = 1;
 				case 'introAccept':
 					FlxG.save.data.p_progress[0] = 2;
 			}
@@ -698,7 +717,7 @@ class MASKstate extends MusicBeatState
 			switch (afterAction)
 			{
 				case 'forceExit':
-					FlxG.sound.music.stop();
+					if (FlxG.sound.music != null) FlxG.sound.music.stop();
 					if (goodMenu != null)
 						goodMenu.fadeOut(0.5, 0);
 					Main.menuMusPlay = true;
@@ -712,7 +731,7 @@ class MASKstate extends MusicBeatState
 					}
 					else
 					{
-						FlxG.sound.music.stop();
+						if (FlxG.sound.music != null) FlxG.sound.music.stop();
 						FlxG.save.flush();
 						if (goodMenu != null)
 							goodMenu.fadeOut(0.5, 0);
@@ -821,10 +840,7 @@ class MASKstate extends MusicBeatState
 			}
 			if (charat != ' ')
 			{
-				if (vc != null)
-					vc.stop;
-				vc = new FlxSound().loadEmbedded(Paths.sound('voice/defB', 'shared'));
-				vc.play();
+				vc = FlxG.sound.play(Paths.sound('voice/defB', 'shared'));
 			}
 		}	
 

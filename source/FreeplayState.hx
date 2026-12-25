@@ -32,6 +32,7 @@ class FreeplayState extends MusicBeatState
 	];
 
 	var songs:Array<SongMetadata> = [];
+	var warmDelay:Float = -1;
 
 	var selector:FlxText;
 	private static var curSelected:Int = 0;
@@ -103,6 +104,7 @@ class FreeplayState extends MusicBeatState
 		// LOAD CHARACTERS
 
 		bg = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
+		#if mobile mobile.ScreenMode.cover(bg); #end
 		bg.screenCenter(X);
 		bg.screenCenter(Y);
 		add(bg);
@@ -210,6 +212,15 @@ class FreeplayState extends MusicBeatState
 	private static var vocals:FlxSound = null;
 	override function update(elapsed:Float)
 	{
+		#if NO_PRELOAD_ALL
+		if (warmDelay > 0)
+		{
+			warmDelay -= elapsed;
+			if (warmDelay <= 0)
+				warmSelected();
+		}
+		#end
+
 		if (FlxG.sound.music.volume < 0.7)
 		{
 			FlxG.sound.music.volume += 0.5 * FlxG.elapsed;
@@ -260,12 +271,12 @@ class FreeplayState extends MusicBeatState
 			var poop:String = Highscore.formatSong(songs[curSelected].songName.toLowerCase(), curDifficulty);
 			PlayState.SONG = Song.loadFromJson(poop, songs[curSelected].songName.toLowerCase());
 			if (PlayState.SONG.needsVoices)
-				vocals = new FlxSound().loadEmbedded(Paths.voices(PlayState.SONG.song));
+				vocals = new FlxSound().loadEmbedded(Paths.voices(Song.audioName(PlayState.SONG)));
 			else
 				vocals = new FlxSound();
 
 			FlxG.sound.list.add(vocals);
-			FlxG.sound.playMusic(Paths.inst(PlayState.SONG.song), 0.7);
+			FlxG.sound.playMusic(Paths.inst(Song.audioName(PlayState.SONG)), 0.7);
 			vocals.play();
 			vocals.persist = true;
 			vocals.looped = true;
@@ -314,13 +325,18 @@ class FreeplayState extends MusicBeatState
 		vocals = null;
 	}
 
+	function difficultyCount():Int
+	{
+		return songs[curSelected].songName.toLowerCase() == 'purple-power' ? CoolUtil.difficultyStuff.length : CoolUtil.BASE_DIFFICULTIES;
+	}
+
 	function changeDiff(change:Int = 0)
 	{
 		curDifficulty += change;
 
 		if (curDifficulty < 0)
-			curDifficulty = CoolUtil.difficultyStuff.length-1;
-		if (curDifficulty >= CoolUtil.difficultyStuff.length)
+			curDifficulty = difficultyCount() - 1;
+		if (curDifficulty >= difficultyCount())
 			curDifficulty = 0;
 
 		#if !switch
@@ -328,14 +344,33 @@ class FreeplayState extends MusicBeatState
 		intendedRating = Highscore.getRating(songs[curSelected].songName, curDifficulty);
 		#end
 
+		warmDelay = 0.6;
 		PlayState.storyDifficulty = curDifficulty;
-		var diffTxt = ['MANIA', 'EASY', 'CANON'];
+		var diffTxt = ['MANIA', 'EASY', 'CANON', 'EASY NEW', 'CANON NEW'];
 		diffText.text = '< ' + diffTxt[curDifficulty] + ' >';
 		positionHighscore();
 	}
 
+	function warmSelected()
+	{
+		var name:String = songs[curSelected].songName.toLowerCase();
+		if (curDifficulty == 0 && !WeekData.songHasMania[songs[curSelected].songName])
+			return;
+
+		var chart:String = Highscore.formatSong(name, curDifficulty);
+		if (!OpenFlAssets.exists(Paths.json(name + '/' + chart)))
+			chart = name;
+
+		try
+		{
+			LoadingState.warmUp(Song.loadFromJson(chart, name));
+		}
+		catch (e:Dynamic) {}
+	}
+
 	function changeSelection(change:Int = 0)
 	{
+		warmDelay = 0.6;
 		FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
 
 		curSelected += change;
@@ -388,6 +423,8 @@ class FreeplayState extends MusicBeatState
 				// item.setGraphicSize(Std.int(item.width));
 			}
 		}
+		if (curDifficulty >= difficultyCount())
+			curDifficulty -= 2;
 		changeDiff();
 	}
 

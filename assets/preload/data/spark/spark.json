@@ -3658,12 +3658,12 @@
 				"mustHitSection": true
 			}
 		],
-		"player2": "rshaggy",
+		"player2": "ppshaggy",
 		"player3": "gf",
 		"song": "spark",
 		"arrowSkin": "",
 		"stage": "birthday!",
-		"needsVoices": true,
+		"needsVoices": false,
 		"validScore": true,
 		"bpm": 150,
 		"speed": 3.3

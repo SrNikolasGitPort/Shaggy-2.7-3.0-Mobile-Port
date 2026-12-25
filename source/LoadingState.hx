@@ -2,6 +2,7 @@ package;
 
 import lime.app.Promise;
 import lime.app.Future;
+import Song.SwagSong;
 import flixel.FlxG;
 import flixel.FlxState;
 import flixel.FlxSprite;
@@ -72,6 +73,7 @@ class LoadingState extends MusicBeatState
 
 				var directory:String = WeekData.getWeekDirectory();
 				checkLibrary(directory);
+				checkLoadCharacters();
 
 				var fadeTime = 0.5;
 				FlxG.camera.fade(FlxG.camera.bgColor, fadeTime, true);
@@ -91,10 +93,84 @@ class LoadingState extends MusicBeatState
 			// @:privateAccess
 			// library.pathGroups.set(symbolPath, [library.__cacheBreak(symbolPath)]);
 			var callback = callbacks.add("song:" + path);
-			Assets.loadSound(path).onComplete(function (_) { callback(); });
+			var sound = Assets.loadSound(path);
+			sound.onComplete(function (_) { callback(); });
+			sound.onError(function (_) { callback(); });
 		}
 	}
 	
+	function checkLoadCharacters()
+	{
+		for (file in characterFiles(PlayState.SONG))
+		{
+			if (Assets.cache.hasBitmapData(file)) continue;
+			var callback = callbacks.add("image:" + file);
+			var bitmap = Assets.loadBitmapData(file);
+			bitmap.onComplete(function (_) { callback(); });
+			bitmap.onError(function (_) { callback(); });
+		}
+	}
+
+	static function characterFiles(song:SwagSong):Array<String>
+	{
+		var files:Array<String> = [];
+		if (song == null) return files;
+		for (name in [song.player1, song.player2, song.player3])
+		{
+			if (name == null || name == '') continue;
+			var image:String = characterImage(name);
+			if (image == null) continue;
+			var path:Dynamic = Paths.image(image);
+			if (!Std.isOfType(path, String)) continue;
+			var file:String = path;
+			if (files.contains(file) || !Assets.exists(file, IMAGE)) continue;
+			files.push(file);
+		}
+		return files;
+	}
+
+	static function characterImage(name:String):String
+	{
+		var path:String = Paths.getPreloadPath('characters/' + name + '.json');
+		if (!Assets.exists(path)) return null;
+		try
+		{
+			var data:Dynamic = haxe.Json.parse(Assets.getText(path));
+			return data.image;
+		}
+		catch (e:Dynamic)
+		{
+			return null;
+		}
+	}
+
+	static var warmedImages:Array<String> = [];
+
+	public static function warmUp(song:SwagSong)
+	{
+		if (song == null) return;
+		Assets.cache.clear('songs:');
+
+		var audio:String = Song.audioName(song);
+		var inst:String = Paths.inst(audio);
+		Assets.loadSound(inst).onError(function (_) {});
+		if (song.needsVoices)
+			Assets.loadSound(Paths.voices(audio)).onError(function (_) {});
+
+		var wanted:Array<String> = characterFiles(song);
+		for (old in warmedImages)
+		{
+			if (!wanted.contains(old))
+				Assets.cache.removeBitmapData(old);
+		}
+		warmedImages = wanted;
+		for (file in wanted)
+		{
+			if (!Assets.cache.hasBitmapData(file))
+				Assets.loadBitmapData(file).onError(function (_) {});
+		}
+	}
+
 	function checkLibrary(library:String, ?doCheck:Bool = false) {
 		if(!doCheck || !ClientPrefs.lowQuality) {
 			trace(Assets.hasLibrary(library));
@@ -137,12 +213,12 @@ class LoadingState extends MusicBeatState
 	
 	static function getSongPath()
 	{
-		return Paths.inst(PlayState.SONG.song);
+		return Paths.inst(Song.audioName(PlayState.SONG));
 	}
 	
 	static function getVocalPath()
 	{
-		return Paths.voices(PlayState.SONG.song);
+		return Paths.voices(Song.audioName(PlayState.SONG));
 	}
 	
 	inline static public function loadAndSwitchState(target:FlxState, stopMusic = false)

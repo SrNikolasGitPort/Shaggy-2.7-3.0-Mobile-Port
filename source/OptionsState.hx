@@ -31,7 +31,7 @@ using StringTools;
 // TO DO: Redo the menu creation system for not being as dumb
 class OptionsState extends MusicBeatState
 {
-	var options:Array<String> = ['Language', 'Controls', 'Preferences', 'Reset data'];
+	var options:Array<String> = ['Language', #if mobile 'Mobile Controls', #end 'Controls', 'Preferences', 'Reset data'];
 	private var grpOptions:FlxTypedGroup<Alphabet>;
 	private static var curSelected:Int = 0;
 	public static var menuBG:FlxSprite;
@@ -51,6 +51,7 @@ class OptionsState extends MusicBeatState
 		menuBG.updateHitbox();
 		menuBG.screenCenter();
 		menuBG.antialiasing = ClientPrefs.globalAntialiasing;
+		#if mobile mobile.ScreenMode.cover(menuBG); #end
 		add(menuBG);
 
 		grpOptions = new FlxTypedGroup<Alphabet>();
@@ -105,7 +106,7 @@ class OptionsState extends MusicBeatState
 		if (curSelected == 0) lanText.alpha = 1;
 
 		resetText.alpha = 0;
-		if (curSelected == 3) resetText.alpha = 1;
+		if (curSelected == options.length - 1) resetText.alpha = 1;
 
 		if (controls.UI_UP_P) {
 			changeSelection(-1);
@@ -138,7 +139,7 @@ class OptionsState extends MusicBeatState
 			resetScreen.alpha = 0;
 		}
 		if (controls.ACCEPT) {
-			if (curSelected != 0 && curSelected != 3)
+			if (curSelected != 0 && curSelected != options.length - 1)
 			{
 				for (item in grpOptions.members)
 				{
@@ -155,6 +156,11 @@ class OptionsState extends MusicBeatState
 
 				case 'Controls':
 					openSubState(new ControlsSubstate());
+
+				#if mobile
+				case 'Mobile Controls':
+					openSubState(new mobile.options.MobileOptionsSubState());
+				#end
 
 				case 'Preferences':
 					openSubState(new PreferencesSubstate());
@@ -765,10 +771,8 @@ class PreferencesSubstate extends MusicBeatSubstate
 		'Hide HUD',
 		'Hide Song Length',
 		'Flashing Lights',
-		'Camera Zooms'
-		#if !mobile
-		,'FPS Counter'
-		#end
+		'Camera Zooms',
+		'FPS Counter'
 	];
 
 	private var grpOptions:FlxTypedGroup<Alphabet>;

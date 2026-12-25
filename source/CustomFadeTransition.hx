@@ -22,6 +22,10 @@ class CustomFadeTransition extends MusicBeatSubstate {
 		var zoom:Float = CoolUtil.boundTo(FlxG.camera.zoom, 0.05, 1);
 		var width:Int = Std.int(FlxG.width / zoom);
 		var height:Int = Std.int(FlxG.height / zoom);
+		#if mobile
+		width += Std.int(mobile.ScreenMode.marginX * 2 / zoom);
+		height += Std.int(mobile.ScreenMode.marginY * 2 / zoom);
+		#end
 		var transGradient:FlxSprite = FlxGradient.createGradientFlxSprite(width, height, (isTransIn ? [0x0, FlxColor.BLACK] : [FlxColor.BLACK, 0x0]));
 		transGradient.scrollFactor.set();
 		add(transGradient);

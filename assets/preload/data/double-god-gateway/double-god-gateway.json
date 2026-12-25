@@ -6715,7 +6715,7 @@
 		"song": "Double-God-Gateway",
 		"validScore": true,
 		"sections": 0,
-		"needsVoices": true,
+		"needsVoices": false,
 		"speed": 2.3,
 		"bpm": 190
 	}

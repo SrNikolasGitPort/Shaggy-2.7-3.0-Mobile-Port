@@ -7,7 +7,6 @@ class WeekData {
 	public static var songsNames:Array<Dynamic> = [
 		['Where-are-you', 'Eruption', 'Kaio-ken'],
 		['Whats-new', 'Blast', 'Super-saiyan'],
-		['Double-God-Gateway', 'Spark'],
 		['GOD-EATER'],
 		['Press to download!'],
 		['Soothing-power', 'Thunderstorm', 'Dissasembler'],
@@ -19,10 +18,10 @@ class WeekData {
 	public static var maniaSongs:Array<Dynamic> = [
 		['Kaio-ken'],
 		['Blast', 'Super-saiyan'],
-	    ['Double-God-Gateway', 'Spark'],
 		['GOD-EATER'],
 		['Press to download!'],
 		['Thunderstorm', 'Dissasembler'],
+		['Astral-calamity'],
 		[''],
 		[' ']
 	];
@@ -41,8 +40,9 @@ class WeekData {
 		'Soothing-power' => false,
 		'Thunderstorm' => true,
 		'Dissasembler' => true,
-		'Astral-calamity' => false,
-		'Talladega' => false,
+		'Astral-calamity' => true,
+		'Talladega' => true,
+		'Big-shot' => true,
 		'Mild-mania' => false,
 		'Purple-power' => false
 	];
@@ -57,8 +57,8 @@ class WeekData {
 		null,	//Week 3
 		null,	//Week 4
 		null,	//Week 5
-		null,	//Week 6
-		null,	//Week 7
+		7,	//Week 6
+		6,	//Week 7
 		null,	//Week 8
 	];
 

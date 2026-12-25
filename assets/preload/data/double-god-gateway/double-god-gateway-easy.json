@@ -3990,7 +3990,7 @@
 		"song": "Double-God-Gateway",
 		"validScore": true,
 		"sections": 0,
-		"needsVoices": true,
+		"needsVoices": false,
 		"speed": 3.1,
 		"bpm": 220
 	}

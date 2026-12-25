@@ -24,6 +24,9 @@ class CreditsState extends MusicBeatState
 	private var iconArray:Array<AttachedSprite> = [];
 
 	private static var creditsStuff:Array<Dynamic> = [ //Name - Icon name - Description - Link - BG Color
+		['Mobile Port'],
+		['Sr Naiko', 'srnaiko', 'Main Porter', 'https://youtube.com/@srnaikoxz?si=h4QXqO6uteloWN-m', 0xFF1F3FFF],
+		[''],
 		['The Shaggy mod'],
 		['srPerez', 'perez', 'Coder, Main artist & animator, Main composer, Co-charter', 'https://twitter.com/NewSrPerez', 0xFFFF9E00],
 		['MORO', 'moro', 'Artist & animator of WB Shaggy sprites\n& Chapter 5 cutscene', 'https://twitter.com/Moro0986', 0xFF7027AD],
@@ -65,6 +68,7 @@ class CreditsState extends MusicBeatState
 		#end
 
 		bg = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
+		#if mobile mobile.ScreenMode.cover(bg); #end
 		add(bg);
 
 		grpOptions = new FlxTypedGroup<Alphabet>();

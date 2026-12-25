@@ -23,6 +23,7 @@ typedef SwagSong =
 	var arrowSkin:String;
 	var splashSkin:String;
 	var validScore:Bool;
+	var ?audio:String;
 }
 
 class Song
@@ -51,7 +52,7 @@ class Song
 	{
 		var rawJson;
 		if(jsonInput == 'events') { //Makes the game not crash while trying to load an events chart, doesn't work on HTML tho
-			#if sys
+			#if (sys && !mobile)
 			rawJson = sys.io.File.getContent(Paths.json(folder.toLowerCase() + '/events')).trim();
 			#else
 			rawJson = Assets.getText(Paths.json(folder.toLowerCase() + '/events')).trim();
@@ -83,6 +84,11 @@ class Song
 				daBpm = songData.bpm; */
 
 		return parseJSONshit(rawJson);
+	}
+
+	public static function audioName(data:SwagSong):String
+	{
+		return data.audio != null ? data.audio : data.song;
 	}
 
 	public static function parseJSONshit(rawJson:String):SwagSong

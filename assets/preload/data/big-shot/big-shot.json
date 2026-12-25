@@ -7242,10 +7242,10 @@
 		"player2": "shagaton",
 		"player3": "gf",
 		"mania": 1,
-		"song": "Bif-shot",
+		"song": "Big-shot",
 		"validScore": true,
 		"sections": 0,
-		"needsVoices": true,
+		"needsVoices": false,
 		"arrowSkin": "",
 		"speed": 2.5,
 		"bpm": 160

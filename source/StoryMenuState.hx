@@ -42,11 +42,11 @@ class StoryMenuState extends MusicBeatState
 	var weekCharacters:Array<Dynamic> = [
 		['shaggy', 'bf', 'gf'],
 		['shaggy', 'bf', 'gf'],
-		['shaggy', 'bf', 'gf'],
 		['pshaggy', 'bf', 'gf'],
 		['shaggymatt', 'bf', 'gf'],
 		['rshaggy', 'bf', 'gf'],
 		['wbshaggy', 'bf', 'gf'],
+		['', 'bf', 'gf'],
 		['', 'bf', 'gf']
 	];
 
@@ -54,23 +54,23 @@ class StoryMenuState extends MusicBeatState
 	var weekNames:Array<String> = [
 		"First encounter",
 		"The rematch",
-		"The j",
 		"Ultimate destruction",
 		"Cruel revelation",
 		"Bonus match",
 		"Special Kombat with the third of his kind",
-		"The finale"
+		"The finale",
+		"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
 	];
 
 	//Background asset name, the background files are stored on assets/preload/menubackgrounds/
 	var weekBackground:Array<String> = [
 		'halloween',		
 		'halloween',
-		'halloween',
 		'sky',
 		'boxin',
 		'outside',
 		'lava',
+		'blank',
 		'blank'
 	];
 	
@@ -165,7 +165,7 @@ class StoryMenuState extends MusicBeatState
 			weekThing.targetY = i;
 			grpWeekText.add(weekThing);
 
-			if (i == 6) zephGfx = weekThing;
+			if (i == 7) zephGfx = weekThing;
 
 			weekThing.screenCenter(X);
 			weekThing.antialiasing = ClientPrefs.globalAntialiasing;
@@ -207,7 +207,7 @@ class StoryMenuState extends MusicBeatState
 		add(sprDifficultyGroup);
 
 		
-		for (i in 0...CoolUtil.difficultyStuff.length) {
+		for (i in 0...CoolUtil.BASE_DIFFICULTIES) {
 			var sprDifficulty:FlxSprite = new FlxSprite(leftArrow.x + 35, leftArrow.y).loadGraphic(Paths.image('menudifficulties/' + CoolUtil.difficultyStuff[i][0].toLowerCase()));
 			sprDifficulty.x += (308 - sprDifficulty.width) / 2;
 			sprDifficulty.ID = i;
@@ -387,7 +387,7 @@ class StoryMenuState extends MusicBeatState
 			{
 				case 3:
 					CoolUtil.browserLoad('https://gamejolt.com/games/fnf-shaggy-matt/648032');
-				case 6:
+				case 7:
 					MusicBeatState.switchState(new MASKstate());
 				default:
 					trace(curDifficulty, WeekData.maniaSongs[curWeek]);
@@ -445,8 +445,8 @@ class StoryMenuState extends MusicBeatState
 		curDifficulty += change;
 
 		if (curDifficulty < 0)
-			curDifficulty = CoolUtil.difficultyStuff.length-1;
-		if (curDifficulty >= CoolUtil.difficultyStuff.length)
+			curDifficulty = CoolUtil.BASE_DIFFICULTIES-1;
+		if (curDifficulty >= CoolUtil.BASE_DIFFICULTIES)
 			curDifficulty = 0;
 
 		if (lDif == 0 || curDifficulty == 0)
